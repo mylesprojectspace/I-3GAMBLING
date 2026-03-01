@@ -1,0 +1,2729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BRAINROT CASINO — Black Market Edition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root {
+    --cyan: #00f2ff;
+    --magenta: #ff00c8;
+    --red: #ff4444;
+    --gold: #f5a623;
+    --card-gold: #d4af37;
+    --purple: #7000ff;
+    --green: #00ff88;
+    --felt: #060e07;
+    --felt-mid: #0c1a0d;
+    --felt-panel: #0a130b;
+    --chip-red: #c0392b;
+    --chip-blue: #2471a3;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: 'Share Tech Mono', 'Courier New', monospace;
+    background: radial-gradient(ellipse at top center, #112214 0%, #060e07 55%, #020502 100%);
+    color: #ccc;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* Felt grain texture */
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.5;
+}
+
+/* ===== FLOATING CARD SUITS ===== */
+.bg-suit {
+    position: fixed;
+    pointer-events: none;
+    z-index: 0;
+    user-select: none;
+    animation: suitDrift linear infinite;
+    opacity: 0.055;
+    font-family: serif;
+}
+.bg-suit.red { color: #c0392b; }
+.bg-suit.black { color: #e8e8e8; }
+@keyframes suitDrift {
+    0%   { transform: translateY(110vh) rotate(0deg); }
+    100% { transform: translateY(-20vh) rotate(30deg); }
+}
+
+/* ===== DEBT TOAST ===== */
+.debt-toast {
+    position: fixed;
+    top: 42%;
+    left: 50%;
+    transform: translateX(-50%) translateY(10px);
+    background: #150000;
+    border: 2px solid var(--red);
+    color: var(--red);
+    padding: 10px 28px;
+    border-radius: 4px;
+    font-family: 'VT323', monospace;
+    font-size: 30px;
+    letter-spacing: 0.1em;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 950;
+    box-shadow: 0 0 30px rgba(255,68,68,0.5);
+    transition: opacity 0.25s, transform 0.35s;
+}
+.debt-toast.active {
+    opacity: 1;
+    transform: translateX(-50%) translateY(-20px);
+}
+
+/* ===== MODALS ===== */
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(0,0,0,0.93);
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+.modal.active { display: flex; }
+.modal-box {
+    background: #040a04;
+    border: 2px solid var(--gold);
+    box-shadow: 0 0 50px rgba(212,175,55,0.25), inset 0 0 30px rgba(0,0,0,0.5);
+    padding: 32px;
+    max-width: 500px;
+    width: 100%;
+    border-radius: 6px;
+}
+.modal-box.danger { border-color: var(--red); box-shadow: 0 0 50px rgba(255,68,68,0.35); }
+.modal-box.blue-b { border-color: #2471a3; box-shadow: 0 0 50px rgba(36,113,163,0.35); }
+.modal-title {
+    font-family: 'VT323', monospace;
+    font-size: 40px;
+    margin-bottom: 18px;
+    line-height: 1;
+}
+.modal-rules {
+    text-align: left;
+    line-height: 2.1;
+    font-size: 13px;
+    margin-bottom: 22px;
+    color: #999;
+    list-style: none;
+}
+.modal-rules li::before { content: '♠ '; color: var(--gold); }
+
+/* ===== HEADER ===== */
+header {
+    padding: 24px 20px 16px;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+    background: linear-gradient(180deg, rgba(0,20,5,0.9) 0%, transparent 100%);
+    border-bottom: 1px solid rgba(212,175,55,0.15);
+}
+.logo {
+    font-family: 'VT323', monospace;
+    font-size: clamp(48px, 9vw, 84px);
+    background: linear-gradient(90deg, var(--card-gold), #fff5cc, var(--gold), var(--card-gold));
+    background-size: 300%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: logoShimmer 4s linear infinite;
+    letter-spacing: 0.05em;
+    text-shadow: none;
+}
+@keyframes logoShimmer {
+    0% { background-position: 0%; }
+    100% { background-position: 300%; }
+}
+.logo-suits {
+    font-size: clamp(20px, 4vw, 36px);
+    color: var(--gold);
+    opacity: 0.7;
+    font-family: serif;
+    vertical-align: middle;
+}
+.tagline {
+    font-size: 10px;
+    color: #3a5a3a;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    margin-top: 6px;
+}
+.header-chips {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 12px;
+}
+.deco-chip {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 3px dashed rgba(255,255,255,0.2);
+    display: inline-block;
+}
+
+/* ===== MAIN ===== */
+.main {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 16px 16px 60px;
+    position: relative;
+    z-index: 1;
+}
+
+/* ===== BALANCE CHIP TRAY ===== */
+.chip-tray {
+    display: flex;
+    justify-content: center;
+    gap: 0;
+    border: 1px solid rgba(212,175,55,0.2);
+    border-radius: 6px;
+    overflow: visible;
+    flex-wrap: wrap;
+    background: rgba(0,0,0,0.4);
+    margin-bottom: 0;
+}
+.chip-stat {
+    flex: 1;
+    min-width: 90px;
+    padding: 12px 10px;
+    text-align: center;
+    border-right: 1px solid rgba(212,175,55,0.1);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+}
+.chip-stat:last-child { border-right: none; }
+.chip-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-family: 'VT323', monospace;
+    border: 3px dashed rgba(255,255,255,0.2);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.05);
+    flex-shrink: 0;
+}
+.ci-gold  { background: #1a1000; border-color: var(--gold);  color: var(--gold); }
+.ci-red   { background: #150000; border-color: var(--red);   color: var(--red); }
+.ci-purple{ background: #08001a; border-color: var(--purple); color: var(--purple); }
+.ci-cyan  { background: #001515; border-color: var(--cyan);  color: var(--cyan); }
+.ci-amber { background: #120800; border-color: #ff8c00;       color: #ff8c00; }
+.chip-value.tax-zero { color: #2a4a2a; }
+.chip-value.tax-low  { color: var(--gold); }
+.chip-value.tax-high { color: #ff8c00; }
+.chip-value.tax-crit { color: var(--red); animation: chipPulse 0.8s ease-in-out infinite; }
+.chip-label {
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    color: #3a5a3a;
+    text-transform: uppercase;
+}
+.chip-value {
+    font-family: 'VT323', monospace;
+    font-size: 32px;
+    color: var(--cyan);
+    line-height: 1;
+}
+.chip-value.warn   { color: var(--gold); }
+.chip-value.danger { color: var(--red); animation: chipPulse 0.8s ease-in-out infinite; }
+@keyframes chipPulse { 0%,100% { opacity:1; } 50% { opacity:0.5; } }
+
+/* ===== AURA DEBT BAR ===== */
+.debt-bar-wrap {
+    height: 5px;
+    background: #070f07;
+    border-radius: 0 0 4px 4px;
+    overflow: hidden;
+    margin-bottom: 6px;
+}
+.debt-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #00aa44, var(--gold) 50%, var(--red));
+    transition: width 0.5s ease;
+    border-radius: 0 0 4px 4px;
+}
+
+/* ===== DEBT WARNING ===== */
+.debt-warning {
+    text-align: center;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--red);
+    min-height: 18px;
+    margin-bottom: 6px;
+}
+
+/* ===== BOOST HUD ===== */
+.boost-hud {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    min-height: 26px;
+    margin-bottom: 14px;
+}
+.boost-badge {
+    font-size: 10px;
+    padding: 2px 10px;
+    border: 1px solid var(--cyan);
+    color: var(--cyan);
+    border-radius: 2px;
+    background: rgba(0,242,255,0.06);
+    letter-spacing: 0.05em;
+}
+
+/* ===== BUTTONS ===== */
+.btn {
+    display: inline-block;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition: transform 0.12s, filter 0.12s, box-shadow 0.12s;
+    position: relative;
+}
+.btn::after {
+    content: '';
+    position: absolute;
+    bottom: -3px;
+    left: 2px;
+    right: 2px;
+    height: 3px;
+    border-radius: 0 0 4px 4px;
+    background: rgba(0,0,0,0.4);
+}
+.btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.15); box-shadow: 0 6px 16px rgba(0,0,0,0.5); }
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:disabled { opacity: 0.3; cursor: not-allowed; }
+.btn-gold    { background: var(--gold); color: #000; box-shadow: 0 3px 0 #8a5a00; }
+.btn-magenta { background: var(--magenta); color: #fff; box-shadow: 0 3px 0 #7a0060; }
+.btn-cyan    { background: var(--cyan); color: #000; box-shadow: 0 3px 0 #006a7a; }
+.btn-red     { background: var(--red); color: #fff; box-shadow: 0 3px 0 #8a1010; }
+.btn-green   { background: var(--green); color: #000; box-shadow: 0 3px 0 #006a30; }
+.btn-dark    { background: #141a14; color: #888; border: 1px solid #2a3a2a; box-shadow: 0 3px 0 #050a05; }
+.btn-purple  { background: var(--purple); color: #fff; box-shadow: 0 3px 0 #350080; }
+.btn-outline-gold { background: transparent; color: var(--gold); border: 2px solid var(--gold); box-shadow: none; }
+.btn-sm { padding: 6px 14px; font-size: 11px; }
+
+/* ===== BANKER BOOTH ===== */
+.banker-booth {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 24px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    padding: 0 8px;
+}
+.banker-frame {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: #050d05;
+    border: 3px solid var(--card-gold);
+    border-radius: 8px;
+    padding: 10px 14px 8px;
+    box-shadow: 0 0 25px rgba(212,175,55,0.2), 0 6px 20px rgba(0,0,0,0.8);
+    position: relative;
+}
+.banker-frame::before {
+    content: '♦ THE BANKER ♦';
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #050d05;
+    color: var(--card-gold);
+    font-family: 'VT323', monospace;
+    font-size: 14px;
+    letter-spacing: 0.25em;
+    padding: 0 8px;
+    white-space: nowrap;
+}
+.banker-img {
+    width: 160px;
+    height: auto;
+    image-rendering: pixelated;
+    animation: bankerFloat 3.5s ease-in-out infinite;
+    display: block;
+}
+.banker-img.banker-angry {
+    filter: drop-shadow(0 0 16px var(--gold)) brightness(1.35);
+}
+@keyframes bankerFloat {
+    0%, 100% { transform: translateY(0); }
+    50%       { transform: translateY(-7px); }
+}
+.banker-name {
+    font-family: 'VT323', monospace;
+    font-size: 14px;
+    color: #5a7a5a;
+    letter-spacing: 0.2em;
+    margin-top: 5px;
+}
+.banker-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 20px;
+    max-width: 270px;
+    min-width: 200px;
+}
+.banker-quip {
+    font-style: italic;
+    color: #6a9a6a;
+    font-size: 13px;
+    line-height: 1.6;
+    min-height: 44px;
+    border-left: 2px solid var(--card-gold);
+    padding-left: 10px;
+}
+
+/* ===== SPIN SECTION ===== */
+.spin-section {
+    text-align: center;
+    margin-bottom: 16px;
+    padding: 20px;
+    background: rgba(0,0,0,0.35);
+    border: 1px solid rgba(212,175,55,0.15);
+    border-radius: 8px;
+    position: relative;
+}
+
+/* WIN BANNER */
+.win-banner {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-120%);
+    background: #080800;
+    border: 2px solid var(--card-gold);
+    border-radius: 6px;
+    padding: 10px 24px;
+    text-align: center;
+    z-index: 20;
+    opacity: 0;
+    transition: opacity 0.3s, transform 0.35s cubic-bezier(.22,.68,0,1.2);
+    pointer-events: none;
+    min-width: 200px;
+    box-shadow: 0 0 30px rgba(212,175,55,0.4);
+}
+.win-banner.active {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+.win-banner.rare    { border-color: var(--cyan);    box-shadow: 0 0 30px rgba(0,242,255,0.4); }
+.win-banner.epic    { border-color: var(--magenta); box-shadow: 0 0 30px rgba(255,0,200,0.4); }
+.win-banner.legendary { border-color: var(--gold);  box-shadow: 0 0 30px rgba(245,166,35,0.5); }
+.win-banner.godly   { border-color: var(--red);     box-shadow: 0 0 40px rgba(255,68,68,0.6); animation: godlyShake 0.15s ease-in-out 6; }
+@keyframes godlyShake { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(calc(-50% + 4px)) translateY(0)} }
+.wb-suit   { font-size: 20px; margin-bottom: 2px; font-family: serif; }
+.wb-label  { font-size: 9px; color: #555; letter-spacing: 0.3em; text-transform: uppercase; }
+.wb-name   { font-family: 'VT323', monospace; font-size: 24px; }
+.wb-val    { font-size: 11px; color: #555; margin-top: 2px; }
+.win-banner.common .wb-suit,.win-banner.common .wb-name { color: #888; }
+.win-banner.rare .wb-suit,.win-banner.rare .wb-name { color: var(--cyan); }
+.win-banner.epic .wb-suit,.win-banner.epic .wb-name { color: var(--magenta); }
+.win-banner.legendary .wb-suit,.win-banner.legendary .wb-name { color: var(--gold); }
+.win-banner.godly .wb-suit,.win-banner.godly .wb-name { color: var(--red); }
+
+/* REEL */
+.reel-wrapper {
+    position: relative;
+    margin-bottom: 14px;
+}
+.reel-container {
+    width: 100%;
+    max-width: 600px;
+    margin: 0 auto;
+    overflow: hidden;
+    border: 4px solid var(--card-gold);
+    box-shadow:
+        0 0 0 6px #1a1200,
+        0 0 0 8px #3d2a00,
+        0 0 30px rgba(0,0,0,0.9),
+        inset 0 4px 12px rgba(0,0,0,0.8),
+        inset 0 -4px 12px rgba(0,0,0,0.8);
+    background: #020202;
+    height: 100px;
+    position: relative;
+    border-radius: 6px;
+}
+.reel-bracket {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 28px;
+    color: var(--gold);
+    z-index: 5;
+    pointer-events: none;
+    text-shadow: 0 0 10px var(--gold);
+    line-height: 1;
+}
+.reel-bracket.left  { left:  calc(50% - 84px); }
+.reel-bracket.right { right: calc(50% - 84px); }
+.reel { display: flex; position: absolute; left: 0; align-items: center; height: 100%; }
+.reel-item {
+    min-width: 140px;
+    text-align: center;
+    padding: 4px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 100%;
+}
+.reel-item-img {
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+    image-rendering: pixelated;
+}
+.reel-item-name {
+    font-size: 8px;
+    letter-spacing: 0.04em;
+    color: #999;
+    line-height: 1.2;
+}
+.oracle-hint {
+    font-size: 11px;
+    color: #2a4a2a;
+    height: 18px;
+    margin-top: 8px;
+    letter-spacing: 0.05em;
+}
+
+/* ===== SHOPS ROW ===== */
+.shops-row {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+
+/* ===== SHOP PANELS ===== */
+.shop-panel {
+    margin-bottom: 14px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 2px solid rgba(212,175,55,0.25);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.7);
+}
+.shop-panel-header {
+    padding: 12px 20px;
+    background: linear-gradient(90deg, #151200, #221c00, #151200);
+    border-bottom: 2px solid rgba(212,175,55,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.shop-panel-title {
+    font-family: 'VT323', monospace;
+    font-size: 28px;
+    letter-spacing: 0.05em;
+    line-height: 1;
+}
+.shop-panel-subtitle {
+    font-size: 9px;
+    color: #3a3a00;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+}
+.shop-panel-body {
+    padding: 20px;
+    background: var(--felt-panel);
+}
+.shop-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 10px;
+}
+.shop-card {
+    background: #060d06;
+    border: 1px solid #1e2e1e;
+    border-radius: 6px;
+    padding: 14px;
+    position: relative;
+}
+.shop-card-suit {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    font-size: 16px;
+    opacity: 0.15;
+    font-family: serif;
+}
+.shop-card-name { font-size: 14px; color: #ddd; margin-bottom: 4px; }
+.shop-card-cost { font-family: 'VT323', monospace; font-size: 24px; color: var(--gold); margin-bottom: 6px; }
+.shop-card-desc { font-size: 11px; color: #4a6a4a; line-height: 1.5; margin-bottom: 10px; }
+.boost-counter { font-size: 10px; color: var(--cyan); margin-left: 8px; }
+
+/* ===== CODEX TABLE ===== */
+.codex-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.codex-table th {
+    text-align: left;
+    padding: 8px 12px;
+    border-bottom: 1px solid #1a2a1a;
+    color: #2a4a2a;
+    font-size: 9px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+}
+.codex-table td {
+    padding: 8px 12px;
+    border-bottom: 1px solid #0d180d;
+    vertical-align: middle;
+}
+.codex-section-row td {
+    padding: 10px 12px 4px;
+    color: #1e3a1e;
+    font-size: 9px;
+    letter-spacing: 0.25em;
+}
+.rarity-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 2px;
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    border: 1px solid;
+}
+.badge-common   { color: #666; border-color: #333; background: rgba(0,0,0,0.2); }
+.badge-rare     { color: var(--cyan);    border-color: rgba(0,242,255,0.3);   background: rgba(0,242,255,0.05); }
+.badge-epic     { color: var(--magenta); border-color: rgba(255,0,200,0.3);   background: rgba(255,0,200,0.05); }
+.badge-legendary{ color: var(--gold);   border-color: rgba(245,166,35,0.3);  background: rgba(245,166,35,0.05); }
+.badge-godly    { color: var(--red);    border-color: rgba(255,68,68,0.3);   background: rgba(255,68,68,0.05); }
+.badge-shop     { color: var(--green);  border-color: rgba(0,255,136,0.3);   background: rgba(0,255,136,0.05); }
+.badge-prestige { color: var(--purple); border-color: rgba(112,0,255,0.3);   background: rgba(112,0,255,0.05); }
+
+/* ===== BLACK MARKET ===== */
+.market-btn-wrap { text-align: center; margin-bottom: 12px; }
+.market-panel {
+    margin-bottom: 14px;
+    background: #020409;
+    border: 2px solid #1a3060;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 0 40px rgba(0,60,160,0.2);
+}
+.market-header {
+    padding: 12px 20px;
+    background: linear-gradient(90deg, #08060e, #0d0a1a, #08060e);
+    border-bottom: 1px solid #1a2040;
+}
+.market-title {
+    font-family: 'VT323', monospace;
+    font-size: 36px;
+    color: #4a6aff;
+    text-shadow: 0 0 12px rgba(74,106,255,0.6);
+}
+.market-body {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    padding: 20px;
+    flex-wrap: wrap;
+}
+.hacker-frame {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    background: #010205;
+    border: 1px solid #1a2a50;
+    border-radius: 6px;
+    padding: 6px;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+.hacker-frame::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: 0;
+    right: 0;
+    height: 50%;
+    background: linear-gradient(transparent, rgba(0,120,255,0.06), transparent);
+    animation: hackerScan 3s linear infinite;
+    pointer-events: none;
+}
+@keyframes hackerScan {
+    0%   { top: -50%; }
+    100% { top: 110%; }
+}
+.hacker-img {
+    width: 200px;
+    height: auto;
+    image-rendering: pixelated;
+    display: block;
+}
+.hacker-label {
+    font-family: 'VT323', monospace;
+    font-size: 12px;
+    color: #1a4a2a;
+    letter-spacing: 0.3em;
+    margin-top: 4px;
+}
+.market-info {
+    flex: 1;
+    min-width: 200px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.dealer-msg {
+    font-style: italic;
+    color: #6a8a9a;
+    font-size: 13px;
+    min-height: 42px;
+    line-height: 1.6;
+}
+.trades-badge {
+    display: inline-block;
+    padding: 4px 14px;
+    border: 1px solid #2a3a6a;
+    color: #4a6aff;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    border-radius: 3px;
+    width: fit-content;
+}
+.market-hint { font-size: 11px; color: #2a3a2a; letter-spacing: 0.05em; }
+
+/* ===== INVENTORY ===== */
+.inventory-section {
+    margin-bottom: 14px;
+    padding: 20px;
+    background: rgba(0,0,0,0.25);
+    border: 1px solid #1a2a1a;
+    border-radius: 8px;
+}
+.inv-header {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+}
+.inv-title {
+    font-family: 'VT323', monospace;
+    font-size: 28px;
+    color: #3a6a3a;
+}
+.inv-count { font-size: 12px; color: #2a4a2a; }
+.inv-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+    min-height: 50px;
+}
+.inv-empty {
+    color: #1a3a1a;
+    font-size: 12px;
+    padding: 20px;
+    text-align: center;
+    grid-column: 1/-1;
+    letter-spacing: 0.1em;
+}
+.sell-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.sell-preview { font-size: 11px; color: #2a4a2a; }
+
+/* ===== ITEM PLAYING CARDS ===== */
+.item-card {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 2/3;
+    border-radius: 8px;
+    border: 2px solid #333;
+    background: #111;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 4px 4px;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.7), inset 0 0 8px rgba(0,0,0,0.3);
+    overflow: hidden;
+}
+.item-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.03) 0%, transparent 60%);
+    pointer-events: none;
+    border-radius: 6px;
+}
+.item-card:hover { transform: translateY(-6px) rotate(-1deg); }
+.item-card.common   { border-color: #444; background: #0e0e0e; }
+.item-card.rare     { border-color: var(--cyan);    background: #020d10; box-shadow: 0 4px 12px rgba(0,242,255,0.2), inset 0 0 12px rgba(0,0,0,0.5); }
+.item-card.epic     { border-color: var(--magenta); background: #0a0012; box-shadow: 0 4px 12px rgba(255,0,200,0.25), inset 0 0 12px rgba(0,0,0,0.5); }
+.item-card.legendary{ border-color: var(--gold);   background: #0d0900; box-shadow: 0 4px 16px rgba(245,166,35,0.3), inset 0 0 12px rgba(0,0,0,0.5); }
+.item-card.godly    { border-color: var(--red);     background: #0e0000; box-shadow: 0 4px 20px rgba(255,68,68,0.4), inset 0 0 16px rgba(0,0,0,0.5); animation: godlyCardGlow 2s ease-in-out infinite; }
+@keyframes godlyCardGlow { 0%,100%{box-shadow: 0 4px 20px rgba(255,68,68,0.4)} 50%{box-shadow: 0 4px 30px rgba(255,68,68,0.7)} }
+
+.card-corner {
+    position: absolute;
+    font-family: 'VT323', monospace;
+    font-size: 13px;
+    line-height: 1;
+}
+.card-corner.tl { top: 4px; left: 5px; }
+.card-corner.br { bottom: 4px; right: 5px; transform: rotate(180deg); }
+.item-card.common   .card-corner { color: #555; }
+.item-card.rare     .card-corner { color: var(--cyan); }
+.item-card.epic     .card-corner { color: var(--magenta); }
+.item-card.legendary .card-corner{ color: var(--gold); }
+.item-card.godly    .card-corner { color: var(--red); }
+
+.card-img {
+    width: 60px;
+    height: 60px;
+    object-fit: contain;
+    image-rendering: pixelated;
+    margin-bottom: 4px;
+}
+.card-name {
+    font-size: 7px;
+    color: #ccc;
+    letter-spacing: 0.04em;
+    text-align: center;
+    line-height: 1.2;
+    word-break: break-word;
+    padding: 0 2px;
+}
+.card-val {
+    font-family: 'VT323', monospace;
+    font-size: 16px;
+    color: #666;
+    margin-top: 1px;
+}
+.card-trade {
+    position: absolute;
+    bottom: 18px;
+    font-size: 7px;
+    color: #4a6aff;
+    letter-spacing: 0.05em;
+    background: rgba(74,106,255,0.1);
+    padding: 1px 4px;
+    border-radius: 2px;
+}
+
+/* ===== RARITY TEXT ===== */
+.common    { color: #888; }
+.rare      { color: var(--cyan); }
+.epic      { color: var(--magenta); }
+.legendary { color: var(--gold); text-shadow: 0 0 6px rgba(245,166,35,0.5); }
+.godly     { color: var(--red); text-shadow: 0 0 10px rgba(255,68,68,0.6); font-weight: bold; }
+
+/* ===== BOTTOM BAR ===== */
+.bottom-bar { text-align: center; padding: 10px; opacity: 0.35; }
+.bottom-bar:hover { opacity: 0.6; }
+
+/* ===== GAMEOVER ===== */
+.gameover-title {
+    font-family: 'VT323', monospace;
+    font-size: 76px;
+    color: var(--red);
+    text-shadow: 0 0 30px var(--red);
+    animation: blink 0.9s ease-in-out infinite;
+    line-height: 1;
+    margin-bottom: 10px;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.35} }
+
+.section-gap { margin-bottom: 12px; }
+
+/* ===== TIER TABS ===== */
+.tier-tabs {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+}
+.tier-tab {
+    flex: 1;
+    max-width: 230px;
+    min-width: 120px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 10px 10px 8px;
+    border: 2px solid rgba(212,175,55,0.2);
+    border-radius: 6px;
+    background: rgba(0,0,0,0.35);
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s, color 0.2s;
+    font-family: 'Share Tech Mono', monospace;
+    color: #555;
+}
+.tier-tab:hover:not(:disabled):not(.locked) { border-color: rgba(212,175,55,0.5); color: #999; background: rgba(212,175,55,0.06); }
+.tier-tab.active { border-color: var(--gold); color: var(--gold); background: rgba(212,175,55,0.08); }
+.tier-tab.locked { border-color: #1a0a0a; color: #2a1a1a; cursor: not-allowed; }
+.tier-tab.locked:hover { border-color: #1a0a0a; background: rgba(0,0,0,0.35); }
+.tier-tab-name { font-family: 'VT323', monospace; font-size: 20px; letter-spacing: 0.05em; line-height: 1; }
+.tier-tab-cost { font-size: 9px; letter-spacing: 0.15em; opacity: 0.7; }
+.tier-lock { font-size: 9px; color: #5a1a1a; letter-spacing: 0.1em; display: none; margin-top: 2px; }
+.tier-tab.locked .tier-lock { display: block; }
+
+/* ===== SELL ZONE ===== */
+.inv-controls {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+.sell-zone {
+    border: 2px dashed rgba(212,175,55,0.25);
+    border-radius: 8px;
+    padding: 18px 20px;
+    text-align: center;
+    transition: border-color 0.2s, background 0.2s;
+    margin-top: 10px;
+    min-height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.sell-zone-inner { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.sell-zone-icon { font-size: 22px; opacity: 0.4; }
+.sell-zone-label { font-size: 10px; color: #2a4a2a; letter-spacing: 0.25em; text-transform: uppercase; }
+.sell-zone-val { font-family: 'VT323', monospace; font-size: 22px; color: var(--green); min-height: 26px; line-height: 1.2; }
+.sell-zone-protected { display: none; color: var(--gold); font-size: 10px; letter-spacing: 0.1em; }
+.sell-zone.drag-over { border-color: var(--green); background: rgba(0,255,136,0.04); }
+.sell-zone.drag-over .sell-zone-icon { opacity: 1; }
+.sell-zone.protected { border-color: var(--gold); background: rgba(245,166,35,0.06); animation: protectedFlash 0.9s; }
+.sell-zone.protected .sell-zone-protected { display: block; }
+.sell-zone.protected .sell-zone-label { display: none; }
+@keyframes protectedFlash { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+/* ===== FAVOURITE BUTTON ===== */
+.fav-btn {
+    position: absolute;
+    top: 3px; right: 3px;
+    background: none; border: none;
+    font-size: 14px; cursor: pointer;
+    color: #252525;
+    padding: 2px 3px;
+    transition: color 0.15s, transform 0.15s;
+    z-index: 3;
+    line-height: 1;
+}
+.fav-btn:hover { color: var(--gold); transform: scale(1.3); }
+.item-card.is-favorite .fav-btn { color: var(--gold); text-shadow: 0 0 6px rgba(245,166,35,0.7); }
+.item-card.is-favorite { outline: 2px solid rgba(245,166,35,0.55) !important; box-shadow: 0 0 14px rgba(245,166,35,0.25) !important; }
+
+/* ===== DRAG STATE ===== */
+.item-card { cursor: grab; }
+.item-card.dragging { opacity: 0.35; transform: scale(0.93) !important; }
+.item-card.drag-over-target { outline: 2px dashed var(--cyan) !important; }
+
+/* ===== BANKER CLICK ===== */
+@keyframes bankerClick {
+    0%   { transform: translateY(0) scale(1) rotate(0deg); }
+    20%  { transform: translateY(-10px) scale(1.1) rotate(-5deg); filter: drop-shadow(0 0 18px var(--gold)) brightness(1.5); }
+    45%  { transform: translateY(-6px) scale(1.08) rotate(4deg); filter: drop-shadow(0 0 12px var(--gold)) brightness(1.3); }
+    70%  { transform: translateY(-3px) scale(1.04) rotate(-2deg); }
+    100% { transform: translateY(0) scale(1) rotate(0deg); filter: none; }
+}
+.banker-click { animation: bankerClick 0.6s ease-out forwards !important; }
+.banker-frame { cursor: pointer; }
+.banker-frame:hover .banker-img:not(.banker-click):not(.banker-angry) { filter: drop-shadow(0 0 8px rgba(212,175,55,0.5)) brightness(1.1); }
+
+/* ===== UNCOMMON RARITY ===== */
+.uncommon { color: #2ecc71; }
+.item-card.uncommon { border-color: #1a6a3a; background: #021008; box-shadow: 0 4px 12px rgba(46,204,113,0.18), inset 0 0 12px rgba(0,0,0,0.5); }
+.item-card.uncommon .card-corner { color: #2ecc71; }
+.reel-item.uncommon .reel-item-name { color: #2ecc71; }
+.win-banner.uncommon { border-color: #2ecc71; box-shadow: 0 0 30px rgba(46,204,113,0.4); }
+.win-banner.uncommon .wb-suit, .win-banner.uncommon .wb-name { color: #2ecc71; }
+.badge-uncommon { color: #2ecc71; border-color: rgba(46,204,113,0.3); background: rgba(46,204,113,0.05); }
+
+/* ===== TRADE COST BADGE ===== */
+.trade-cost-badge {
+    display: inline-block;
+    padding: 4px 14px;
+    border: 1px solid #2a3a6a;
+    color: #4a6aff;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    border-radius: 3px;
+    width: fit-content;
+}
+
+/* ===== BM OFFER ZONE ===== */
+.bm-offer-zone {
+    border: 2px dashed #1a3060;
+    border-radius: 8px;
+    padding: 12px 14px;
+    min-height: 70px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: border-color 0.2s, background 0.2s;
+    margin-top: 10px;
+    cursor: default;
+}
+.bm-offer-zone.drag-over { border-color: #4a6aff; background: rgba(74,106,255,0.06); }
+.bm-offer-list { display: flex; flex-wrap: wrap; gap: 5px; min-height: 24px; }
+.bm-offer-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 7px 3px 4px;
+    border-radius: 3px;
+    font-size: 10px;
+    cursor: pointer;
+    border: 1px solid;
+    transition: opacity 0.15s, transform 0.1s;
+    letter-spacing: 0.05em;
+}
+.bm-offer-chip:hover { opacity: 0.65; transform: scale(0.95); }
+.bm-offer-chip.common   { border-color: #333; color: #888; background: rgba(0,0,0,0.3); }
+.bm-offer-chip.uncommon { border-color: #1a6a3a; color: #2ecc71; background: rgba(46,204,113,0.07); }
+.bm-offer-chip.rare     { border-color: rgba(0,242,255,0.3); color: var(--cyan); background: rgba(0,242,255,0.06); }
+.bm-offer-chip.epic     { border-color: rgba(255,0,200,0.3); color: var(--magenta); background: rgba(255,0,200,0.06); }
+.bm-offer-chip.legendary{ border-color: rgba(245,166,35,0.4); color: var(--gold); background: rgba(245,166,35,0.06); }
+.bm-offer-chip-img { width: 18px; height: 18px; object-fit: contain; image-rendering: pixelated; flex-shrink: 0; }
+.bm-offer-hint { font-size: 10px; color: #1a2a4a; letter-spacing: 0.15em; text-align: center; padding: 8px 0; }
+.bm-offer-total { font-family: 'VT323', monospace; font-size: 18px; color: #4a6aff; text-align: right; min-height: 22px; line-height: 1; }
+
+/* ===== IN OFFER STATE ===== */
+.item-card.in-offer { opacity: 0.4; }
+.item-card.in-offer::after {
+    content: 'IN OFFER';
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'VT323', monospace;
+    font-size: 13px;
+    color: #4a6aff;
+    background: rgba(2,4,12,0.6);
+    border-radius: 6px;
+    letter-spacing: 0.08em;
+    pointer-events: none;
+}
+
+/* ===== BM REVEAL OVERLAY ===== */
+.bm-reveal-box {
+    background: #010208;
+    border: 3px solid #4a6aff;
+    box-shadow: 0 0 80px rgba(74,106,255,0.45), inset 0 0 40px rgba(0,0,0,0.8);
+    padding: 36px 44px;
+    border-radius: 10px;
+    text-align: center;
+    max-width: 400px;
+    width: 100%;
+    animation: revealBoxIn 0.45s cubic-bezier(.17,.67,.45,1.35);
+}
+@keyframes revealBoxIn {
+    from { opacity: 0; transform: scale(0.65); }
+    to   { opacity: 1; transform: scale(1); }
+}
+.bm-reveal-subtitle { font-family: 'VT323', monospace; font-size: 14px; color: #1e2e5a; letter-spacing: 0.4em; margin-bottom: 2px; }
+.bm-reveal-headline { font-family: 'VT323', monospace; font-size: 28px; color: #4a6aff; letter-spacing: 0.1em; margin-bottom: 22px; text-shadow: 0 0 20px rgba(74,106,255,0.45); }
+.bm-reveal-card-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 24px;
+    padding: 22px 28px;
+    border: 1px solid #1a2050;
+    border-radius: 8px;
+    background: #010107;
+    animation: revealCardFlip 0.65s 0.25s both;
+}
+@keyframes revealCardFlip {
+    0%   { opacity: 0; transform: scale(0.3) rotateY(90deg); }
+    65%  { transform: scale(1.1) rotateY(-4deg); }
+    85%  { transform: scale(0.97) rotateY(2deg); }
+    100% { opacity: 1; transform: scale(1) rotateY(0deg); }
+}
+.bm-reveal-img { width: 110px; height: 110px; object-fit: contain; image-rendering: pixelated; }
+.bm-reveal-rarity { font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; }
+.bm-reveal-name { font-family: 'VT323', monospace; font-size: 40px; line-height: 1; }
+.bm-reveal-val { font-size: 12px; color: #4a5a7a; letter-spacing: 0.08em; margin-top: 2px; }
+.bm-reveal-autoleave { margin-top: 14px; font-size: 11px; color: #2a3a5a; letter-spacing: 0.1em; }
+
+/* ===== TAX AUDIT BAR ===== */
+.tax-audit-bar {
+    text-align: center;
+    font-size: 10px;
+    color: #2a3a1a;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    min-height: 16px;
+    margin-bottom: 4px;
+    transition: color 0.3s;
+}
+.tax-audit-bar.warning { color: #ff8c00; }
+.tax-audit-bar.urgent  { color: var(--red); animation: chipPulse 0.7s ease-in-out infinite; }
+
+/* ===== INVENTORY FULL ===== */
+.inv-full-bar {
+    text-align: center;
+    font-size: 11px;
+    color: #2a2a00;
+    letter-spacing: 0.15em;
+    min-height: 18px;
+    margin-bottom: 6px;
+}
+.inv-full-bar.warn { color: var(--gold); }
+.inv-full-bar.full { color: var(--red); animation: chipPulse 0.9s ease-in-out infinite; }
+.inv-upgrade-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.inv-slots-label { font-size: 11px; color: #2a4a2a; letter-spacing: 0.1em; }
+
+/* ===== BROKEY MODAL ===== */
+.brokey-title {
+    font-family: 'VT323', monospace;
+    font-size: 76px;
+    color: #ff8c00;
+    text-shadow: 0 0 30px #ff8c00, 0 0 60px rgba(255,140,0,0.4);
+    animation: blink 0.7s ease-in-out infinite;
+    line-height: 1;
+    margin-bottom: 10px;
+}
+
+/* ===== COIN TOSS ===== */
+.coin-toss-btn {
+    background: linear-gradient(135deg, #1a1500, #2a2000);
+    color: var(--gold);
+    border: 2px solid rgba(212,175,55,0.4);
+    box-shadow: 0 3px 0 #1a0f00;
+}
+.coin-toss-btn:hover:not(:disabled) { border-color: var(--gold); filter: brightness(1.2); }
+</style>
+</head>
+<body onload="init()">
+
+<!-- ===== FLOATING SUITS ===== -->
+<span class="bg-suit black" style="left:3%;top:85%;font-size:160px;animation-duration:38s;animation-delay:0s">♠</span>
+<span class="bg-suit red"   style="left:82%;top:70%;font-size:110px;animation-duration:25s;animation-delay:-6s">♥</span>
+<span class="bg-suit red"   style="left:18%;top:45%;font-size:80px; animation-duration:32s;animation-delay:-14s">♦</span>
+<span class="bg-suit black" style="left:68%;top:90%;font-size:140px;animation-duration:44s;animation-delay:-22s">♣</span>
+<span class="bg-suit black" style="left:48%;top:60%;font-size:90px; animation-duration:29s;animation-delay:-9s">♠</span>
+<span class="bg-suit red"   style="left:35%;top:20%;font-size:70px; animation-duration:36s;animation-delay:-18s">♥</span>
+<span class="bg-suit black" style="left:91%;top:40%;font-size:65px; animation-duration:41s;animation-delay:-3s">♣</span>
+
+<!-- ===== DEBT TOAST ===== -->
+<div class="debt-toast" id="debt-toast"></div>
+
+<!-- ===== MODALS ===== -->
+<div id="rulesModal" class="modal">
+    <div class="modal-box">
+        <div class="modal-title" style="color:var(--gold)">♠ HOUSE RULES ♠</div>
+        <ul class="modal-rules">
+            <li>Spin cases to win items. Sell them to earn Aura.</li>
+            <li>All sales taxed by <b style="color:#fff">Fanum Tax (30%)</b>. God Mode removes it.</li>
+            <li>Borrow from <b style="color:#fff">The Banker</b>: <b style="color:#fff">+100 Aura</b>, <b style="color:var(--red)">+150 Aura Debt</b>.</li>
+            <li><b style="color:var(--red)">Aura Debt grows 8% every 30 seconds.</b> It never stops.</li>
+            <li>High debt = higher case costs, banker cuts, market lockout.</li>
+            <li>Aura Debt cap starts at 500 and <b style="color:#fff">scales as you earn more.</b></li>
+            <li>Debt at cap + no Aura + empty backpack = <b style="color:var(--red)">GAME OVER.</b></li>
+            <li>The <b style="color:#4a6aff">Black Market</b> costs 20% of your Aura to enter. Trades consume your items.</li>
+            <li>Unlock Tier 2 at 500 Aura earned. Tier 3 at 5,000 Aura earned.</li>
+            <li>★ Favourite items are protected from selling.</li>
+        </ul>
+        <button class="btn btn-gold" onclick="closeRules()">♦ I Accept the Brainrot ♦</button>
+    </div>
+</div>
+
+<div id="blackMarketRulesModal" class="modal">
+    <div class="modal-box blue-b">
+        <div class="modal-title" style="color:#4a6aff">☠ ALLEYWAY RULES</div>
+        <ul class="modal-rules" style="--li-color:#4a6aff">
+            <li>Entry costs <b style="color:#fff" id="bmCostDisplay">100</b> Aura <span style="color:#333">(20% of your Aura, min 100)</span>.</li>
+            <li>Drag items from your backpack into the <b style="color:#fff">Offer Zone.</b> No extra Aura fee.</li>
+            <li>More items + higher value = <b style="color:var(--gold)">better odds for rarer rewards.</b></li>
+            <li>Getting a high-value item will <b style="color:var(--red)">KICK YOU OUT</b> automatically.</li>
+            <li>No refunds. No receipts. He doesn't know your name.</li>
+        </ul>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn btn-purple" onclick="confirmEnterMarket()">I Know the Risks</button>
+            <button class="btn btn-dark btn-sm" onclick="closeBlackMarketRules()">Actually... No</button>
+        </div>
+    </div>
+</div>
+
+<div id="gameOverModal" class="modal">
+    <div class="modal-box danger" id="gameOverBox" style="text-align:center">
+        <div class="gameover-title" id="gameoverTitle">GAME OVER</div>
+        <p id="gameoverMsg" style="color:#4a2a2a;margin:12px 0 20px;line-height:1.8;font-size:13px">
+            The Banker collected on your debt.<br>You have nothing left.<br>
+            <span style="color:#2a1a1a;font-size:11px">The machine belongs to him now.</span>
+        </p>
+        <button class="btn btn-red" onclick="resetGame()">Start Over (Pathetic)</button>
+    </div>
+</div>
+
+<!-- ===== BM REVEAL OVERLAY ===== -->
+<div id="bmRevealOverlay" class="modal" style="z-index:1100">
+    <div class="bm-reveal-box" id="bmRevealBox">
+        <div class="bm-reveal-subtitle">☠ THE DEALER OFFERS</div>
+        <div class="bm-reveal-headline" id="bmRevealHeadline">...</div>
+        <div class="bm-reveal-card-wrap">
+            <img id="bmRevealImg" src="" class="bm-reveal-img" alt="">
+            <div class="bm-reveal-rarity" id="bmRevealRarity"></div>
+            <div class="bm-reveal-name" id="bmRevealName"></div>
+            <div class="bm-reveal-val" id="bmRevealVal"></div>
+        </div>
+        <button class="btn btn-dark btn-sm" onclick="closeBMReveal()">ACCEPT &amp; CLOSE</button>
+        <div class="bm-reveal-autoleave" id="bmRevealAutoLeave" style="display:none">
+            Being escorted out in <span id="bmRevealCountdown">3</span>s...
+        </div>
+    </div>
+</div>
+
+<!-- ===== HEADER ===== -->
+<header>
+    <div class="logo">
+        <span class="logo-suits">♠</span>
+        BRAINROT CASINO
+        <span class="logo-suits">♥</span>
+    </div>
+    <div class="tagline">Where Brainrot Meets Bankruptcy &nbsp;·&nbsp; Est. MMXXIV</div>
+    <div class="header-chips">
+        <div class="deco-chip" style="background:#1a0000;border-color:#c0392b"></div>
+        <div class="deco-chip" style="background:#00100a;border-color:#27ae60"></div>
+        <div class="deco-chip" style="background:#1a1500;border-color:#d4af37"></div>
+        <div class="deco-chip" style="background:#00101a;border-color:#2471a3"></div>
+        <div class="deco-chip" style="background:#0d0014;border-color:#7000ff"></div>
+        <div class="deco-chip" style="background:#1a1a1a;border-color:#888"></div>
+    </div>
+</header>
+
+<div class="main">
+
+    <!-- ===== CHIP TRAY ===== -->
+    <div class="chip-tray">
+        <div class="chip-stat">
+            <div class="chip-icon ci-gold">♦</div>
+            <div class="chip-label">Aura</div>
+            <div class="chip-value" id="tokensDisplay">100</div>
+        </div>
+        <div class="chip-stat">
+            <div class="chip-icon ci-red" id="debtChip">☠</div>
+            <div class="chip-label" id="debtCapLabel">Aura Debt / 500</div>
+            <div class="chip-value" id="debtDisplay">0</div>
+        </div>
+        <div class="chip-stat">
+            <div class="chip-icon ci-purple">♣</div>
+            <div class="chip-label">Market Entry</div>
+            <div class="chip-value" id="marketCostDisplay">50</div>
+        </div>
+        <div class="chip-stat">
+            <div class="chip-icon ci-cyan">♠</div>
+            <div class="chip-label">Case Cost</div>
+            <div class="chip-value" id="caseCostDisplay">10</div>
+        </div>
+        <div class="chip-stat">
+            <div class="chip-icon ci-amber">☆</div>
+            <div class="chip-label">Fanum Tax Bill</div>
+            <div class="chip-value tax-zero" id="taxBillDisplay">0</div>
+        </div>
+    </div>
+
+    <!-- Aura Debt Bar -->
+    <div class="debt-bar-wrap">
+        <div class="debt-bar-fill" id="debtBar"></div>
+    </div>
+
+    <!-- Tax Audit Countdown -->
+    <div class="tax-audit-bar" id="taxAuditBar">
+        FANUM TAX AUDIT IN <span id="taxAuditCountdownDisplay">120s</span>
+    </div>
+
+    <!-- Debt Warning -->
+    <div class="debt-warning" id="debtWarning"></div>
+
+    <!-- Boost HUD -->
+    <div class="boost-hud" id="boostHud"></div>
+
+    <!-- ===== BANKER BOOTH ===== -->
+    <div class="banker-booth">
+        <div class="banker-frame" onclick="clickBanker()">
+            <img src="assets/bankerTrump.png" id="bankerImg" class="banker-img" alt="The Banker">
+            <div class="banker-name">THE BANKER</div>
+        </div>
+        <div class="banker-controls">
+            <div class="banker-quip" id="bankerText">"You look like you're about to lose your mewing streak."</div>
+            <button class="btn btn-red btn-sm" id="borrowBtn" onclick="borrowFromBanker()">BORROW AURA <span id="borrowLabel">(+100 / +150 DEBT)</span></button>
+            <button class="btn btn-dark btn-sm" id="payDebtBtn" onclick="payDebt()">PAY OFF AURA DEBT</button>
+            <button class="btn btn-sm" id="payTaxBtn" style="background:#1a0900;color:#ff8c00;border:1px solid #ff8c00;box-shadow:0 3px 0 #0a0500" onclick="payTaxBill()">PAY FANUM TAX BILL (<span id="taxBillBtnDisplay">0</span>)</button>
+        </div>
+    </div>
+
+    <!-- ===== TIER TABS ===== -->
+    <div class="tier-tabs">
+        <button class="tier-tab active" id="tierTab1" onclick="selectTier(1)">
+            <span class="tier-tab-name">TIER 1 · CLASSIC</span>
+            <span class="tier-tab-cost">10 AURA / SPIN</span>
+            <span class="tier-lock">—</span>
+        </button>
+        <button class="tier-tab locked" id="tierTab2" onclick="selectTier(2)">
+            <span class="tier-tab-name">TIER 2 · BASED</span>
+            <span class="tier-tab-cost">75 AURA / SPIN</span>
+            <span class="tier-lock">🔒 NEED 500 AURA EARNED</span>
+        </button>
+        <button class="tier-tab locked" id="tierTab3" onclick="selectTier(3)">
+            <span class="tier-tab-name">TIER 3 · ULTRA SIGMA</span>
+            <span class="tier-tab-cost">400 AURA / SPIN</span>
+            <span class="tier-lock">🔒 NEED 5,000 AURA EARNED</span>
+        </button>
+    </div>
+
+    <!-- ===== SPIN SECTION ===== -->
+    <div class="spin-section section-gap">
+        <!-- Win Banner -->
+        <div class="win-banner" id="win-banner">
+            <div class="wb-suit" id="wb-suit">♠</div>
+            <div class="wb-label">YOU GOT</div>
+            <div class="wb-name" id="wb-name">ITEM</div>
+            <div class="wb-val" id="wb-val">0 AURA</div>
+        </div>
+
+        <!-- Reel -->
+        <div class="reel-wrapper">
+            <div class="reel-container">
+                <div class="reel-bracket left">◀</div>
+                <div class="reel-bracket right">▶</div>
+                <div class="reel" id="reel"></div>
+            </div>
+        </div>
+
+        <button class="btn btn-gold" id="openBtn" onclick="openCase()">
+            ♠ OPEN CASE (<span id="caseCostBtn">10</span> AURA) ♠
+        </button>
+        <div class="oracle-hint" id="oracleHint"></div>
+    </div>
+
+    <!-- ===== SHOPS ROW ===== -->
+    <div class="shops-row section-gap">
+        <button class="btn btn-cyan btn-sm" onclick="togglePanel('spinShopPanel')">⚡ SPIN SHOP</button>
+        <button class="btn btn-purple btn-sm" onclick="togglePanel('sigmaVaultPanel')">💀 SIGMA VAULT</button>
+        <button class="btn btn-dark btn-sm" onclick="togglePanel('codexPanel')">♠ ITEM CODEX</button>
+    </div>
+
+    <!-- ===== SPIN SHOP ===== -->
+    <div id="spinShopPanel" class="shop-panel" style="display:none">
+        <div class="shop-panel-header">
+            <div>
+                <div class="shop-panel-title" style="color:var(--cyan)">⚡ SPIN SHOP</div>
+                <div class="shop-panel-subtitle">Consumable Power-Ups — Effects Are Temporary</div>
+            </div>
+            <span style="font-size:40px;opacity:0.1;font-family:serif;color:var(--cyan)">♦</span>
+        </div>
+        <div class="shop-panel-body">
+            <div class="shop-grid">
+                <div class="shop-card">
+                    <div class="shop-card-suit" style="color:var(--cyan)">♦</div>
+                    <div class="shop-card-name">🎯 Lucky Charm</div>
+                    <div class="shop-card-cost" id="shopCost-luckyCharm">50 Aura</div>
+                    <div class="shop-card-desc">Next 3 spins: massively boosted Legendary/Epic drop rates.</div>
+                    <button class="btn btn-cyan btn-sm" onclick="buyBoost('luckyCharm')">BUY</button>
+                    <span class="boost-counter" id="luckStack"></span>
+                </div>
+                <div class="shop-card">
+                    <div class="shop-card-suit" style="color:var(--cyan)">♥</div>
+                    <div class="shop-card-name">🛡️ Debt Shield</div>
+                    <div class="shop-card-cost" id="shopCost-debtShield">30 Aura</div>
+                    <div class="shop-card-desc">Absorbs the next 100 Aura of Debt gain. Stacks.</div>
+                    <button class="btn btn-cyan btn-sm" onclick="buyBoost('debtShield')">BUY</button>
+                    <span class="boost-counter" id="shieldStack"></span>
+                </div>
+                <div class="shop-card">
+                    <div class="shop-card-suit" style="color:var(--cyan)">♠</div>
+                    <div class="shop-card-name">⚡ Aura Surge</div>
+                    <div class="shop-card-cost" id="shopCost-auraSurge">75 Aura</div>
+                    <div class="shop-card-desc">Next 5 cases cost only 5 Aura regardless of debt tier.</div>
+                    <button class="btn btn-cyan btn-sm" onclick="buyBoost('auraSurge')">BUY</button>
+                    <span class="boost-counter" id="surgeStack"></span>
+                </div>
+                <div class="shop-card">
+                    <div class="shop-card-suit" style="color:var(--cyan)">♣</div>
+                    <div class="shop-card-name">🎲 Double Pull</div>
+                    <div class="shop-card-cost" id="shopCost-doublePull">100 Aura</div>
+                    <div class="shop-card-desc">Next case spin gives 2 items instead of 1.</div>
+                    <button class="btn btn-cyan btn-sm" onclick="buyBoost('doublePull')">BUY</button>
+                    <span class="boost-counter" id="doubleStack"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== SIGMA VAULT ===== -->
+    <div id="sigmaVaultPanel" class="shop-panel" style="display:none;border-color:rgba(112,0,255,0.4)">
+        <div class="shop-panel-header" style="background:linear-gradient(90deg,#0d0018,#180028,#0d0018);border-bottom-color:rgba(112,0,255,0.3)">
+            <div>
+                <div class="shop-panel-title" style="color:var(--purple)">💀 SIGMA VAULT</div>
+                <div class="shop-panel-subtitle" style="color:#2a0050">Permanent Prestige — You Will Suffer Before Affording These</div>
+            </div>
+            <span style="font-size:40px;opacity:0.12;font-family:serif;color:var(--purple)">♠</span>
+        </div>
+        <div class="shop-panel-body" style="background:#06000e">
+            <div class="shop-grid">
+                <div class="shop-card" style="border-color:#1a0035">
+                    <div class="shop-card-suit" style="color:var(--purple)">♣</div>
+                    <div class="shop-card-name">👁️ Omniscient Oracle</div>
+                    <div class="shop-card-cost" style="color:var(--purple)">25,000 Aura</div>
+                    <div class="shop-card-desc">After each spin, preview the rarity of your next pull.</div>
+                    <button class="btn btn-sm" id="oracleBtn" style="background:var(--purple);color:#fff;box-shadow:0 3px 0 #1a0050" onclick="buyPrestige('oracle',25000)">BUY</button>
+                </div>
+                <div class="shop-card" style="border-color:#1a0035">
+                    <div class="shop-card-suit" style="color:var(--purple)">♦</div>
+                    <div class="shop-card-name">💀 Skibidi God Mode</div>
+                    <div class="shop-card-cost" style="color:var(--purple)">50,000 Aura</div>
+                    <div class="shop-card-desc">Permanently eliminates Fanum Tax. All sales 100% yours.</div>
+                    <button class="btn btn-sm" id="godModeBtn" style="background:var(--purple);color:#fff;box-shadow:0 3px 0 #1a0050" onclick="buyPrestige('godMode',50000)">BUY</button>
+                </div>
+                <div class="shop-card" style="border-color:#1a0035">
+                    <div class="shop-card-suit" style="color:var(--purple)">♥</div>
+                    <div class="shop-card-name">🌟 Sigma Overlord</div>
+                    <div class="shop-card-cost" style="color:var(--purple)">100,000 Aura</div>
+                    <div class="shop-card-desc">All case pulls are Legendary for 10 spins. Re-purchasable.</div>
+                    <button class="btn btn-sm" id="sigmaBtn" style="background:var(--purple);color:#fff;box-shadow:0 3px 0 #1a0050" onclick="buyPrestige('sigma',100000)">BUY</button>
+                    <span class="boost-counter" id="sigmaStack" style="color:var(--purple)"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== ITEM CODEX ===== -->
+    <div id="codexPanel" class="shop-panel" style="display:none;border-color:#1e2e1e">
+        <div class="shop-panel-header" style="background:linear-gradient(90deg,#080e08,#0f180f,#080e08);border-bottom-color:#1a2a1a">
+            <div class="shop-panel-title" style="color:#3a6a3a">♠ ITEM CODEX</div>
+        </div>
+        <div class="shop-panel-body">
+            <table class="codex-table">
+                <thead>
+                    <tr>
+                        <th>Item</th><th>Rarity</th><th>Value</th><th>Drop Rate</th><th>Source</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="codex-section-row"><td colspan="5">─── TIER 1 · CLASSIC (10 AURA/SPIN) ───</td></tr>
+                    <tr><td>DOGE</td><td><span class="rarity-badge badge-common">Common</span></td><td class="common">12 Aura</td><td style="color:#333">42%</td><td style="color:#3a5a3a">Tier 1 Case</td></tr>
+                    <tr><td>SPOODERMAN</td><td><span class="rarity-badge badge-common">Common</span></td><td class="common">18 Aura</td><td style="color:#333">33%</td><td style="color:#3a5a3a">Tier 1 Case</td></tr>
+                    <tr><td>SANIC</td><td><span class="rarity-badge badge-uncommon">Uncommon</span></td><td class="uncommon">40 Aura</td><td style="color:#2ecc71">14%</td><td style="color:#3a5a3a">Tier 1 Case</td></tr>
+                    <tr><td>ILLUMINATI</td><td><span class="rarity-badge badge-rare">Rare</span></td><td class="rare">90 Aura</td><td style="color:var(--cyan)">7%</td><td style="color:#3a5a3a">Tier 1 Case</td></tr>
+                    <tr><td>SHREK</td><td><span class="rarity-badge badge-epic">Epic</span></td><td class="epic">250 Aura</td><td style="color:var(--magenta)">3%</td><td style="color:#3a5a3a">Tier 1 Case</td></tr>
+                    <tr><td>MLG FROG</td><td><span class="rarity-badge badge-legendary">Legendary</span></td><td class="legendary">1,200 Aura</td><td style="color:var(--gold)">1%</td><td style="color:#3a5a3a">Tier 1 Case</td></tr>
+                    <tr class="codex-section-row"><td colspan="5">─── TIER 2 · BASED (75 AURA/SPIN) · UNLOCK: 500 AURA EARNED ───</td></tr>
+                    <tr><td>WOJAK</td><td><span class="rarity-badge badge-common">Common</span></td><td class="common">80 Aura</td><td style="color:#333">40%</td><td style="color:#3a5a3a">Tier 2 Case</td></tr>
+                    <tr><td>CRI</td><td><span class="rarity-badge badge-common">Common</span></td><td class="common">110 Aura</td><td style="color:#333">32%</td><td style="color:#3a5a3a">Tier 2 Case</td></tr>
+                    <tr><td>CHILL GUY</td><td><span class="rarity-badge badge-uncommon">Uncommon</span></td><td class="uncommon">250 Aura</td><td style="color:#2ecc71">16%</td><td style="color:#3a5a3a">Tier 2 Case</td></tr>
+                    <tr><td>MR INCREDIBLE</td><td><span class="rarity-badge badge-rare">Rare</span></td><td class="rare">550 Aura</td><td style="color:var(--cyan)">8%</td><td style="color:#3a5a3a">Tier 2 Case</td></tr>
+                    <tr><td>MILITARY MAN</td><td><span class="rarity-badge badge-epic">Epic</span></td><td class="epic">1,400 Aura</td><td style="color:var(--magenta)">3%</td><td style="color:#3a5a3a">Tier 2 Case</td></tr>
+                    <tr><td>HELL NAH</td><td><span class="rarity-badge badge-legendary">Legendary</span></td><td class="legendary">4,000 Aura</td><td style="color:var(--gold)">1%</td><td style="color:#3a5a3a">Tier 2 Case</td></tr>
+                    <tr class="codex-section-row"><td colspan="5">─── TIER 3 · ULTRA SIGMA (400 AURA/SPIN) · UNLOCK: 5,000 AURA EARNED ───</td></tr>
+                    <tr><td>STONKS</td><td><span class="rarity-badge badge-common">Common</span></td><td class="common">450 Aura</td><td style="color:#333">30%</td><td style="color:#3a5a3a">Tier 3 Case</td></tr>
+                    <tr><td>E</td><td><span class="rarity-badge badge-common">Common</span></td><td class="common">700 Aura</td><td style="color:#333">24%</td><td style="color:#3a5a3a">Tier 3 Case</td></tr>
+                    <tr><td>CLAVICULAR MOGGING</td><td><span class="rarity-badge badge-uncommon">Uncommon</span></td><td class="uncommon">1,800 Aura</td><td style="color:#2ecc71">22%</td><td style="color:#3a5a3a">Tier 3 Case</td></tr>
+                    <tr><td>SQUID GAME</td><td><span class="rarity-badge badge-rare">Rare</span></td><td class="rare">4,000 Aura</td><td style="color:var(--cyan)">12%</td><td style="color:#3a5a3a">Tier 3 Case</td></tr>
+                    <tr><td>67</td><td><span class="rarity-badge badge-rare">Rare</span></td><td class="rare">7,000 Aura</td><td style="color:var(--cyan)">7%</td><td style="color:#3a5a3a">Tier 3 Case</td></tr>
+                    <tr><td>GRIMACE SHAKE</td><td><span class="rarity-badge badge-epic">Epic</span></td><td class="epic">12,000 Aura</td><td style="color:var(--magenta)">3%</td><td style="color:#3a5a3a">Tier 3 Case</td></tr>
+                    <tr><td>SPEED</td><td><span class="rarity-badge badge-legendary">Legendary</span></td><td class="legendary">30,000 Aura</td><td style="color:var(--gold)">1.5%</td><td style="color:#3a5a3a">Tier 3 Case</td></tr>
+                    <tr><td>GLOVING</td><td><span class="rarity-badge badge-legendary">Legendary</span></td><td class="legendary">80,000 Aura</td><td style="color:var(--gold)">0.5%</td><td style="color:#3a5a3a">Tier 3 Case</td></tr>
+                    <tr class="codex-section-row"><td colspan="5">─── BLACK MARKET EXCLUSIVES (Trade-Only) ───</td></tr>
+                    <tr><td>SKIBIDI TOILET</td><td><span class="rarity-badge badge-rare">Rare</span></td><td class="rare">2,000 Aura</td><td style="color:#4a6aff">Trade</td><td style="color:#4a6aff">Black Market</td></tr>
+                    <tr><td>BLAZE THE CAT</td><td><span class="rarity-badge badge-rare">Rare</span></td><td class="rare">3,000 Aura</td><td style="color:#4a6aff">Trade</td><td style="color:#4a6aff">Black Market</td></tr>
+                    <tr><td>WALTER</td><td><span class="rarity-badge badge-epic">Epic</span></td><td class="epic">4,000 Aura</td><td style="color:#4a6aff">Trade</td><td style="color:#4a6aff">Black Market</td></tr>
+                    <tr><td>CURSED SPONGEBOB</td><td><span class="rarity-badge badge-epic">Epic</span></td><td class="epic">5,000 Aura</td><td style="color:#4a6aff">Trade</td><td style="color:#4a6aff">Black Market</td></tr>
+                    <tr><td>MEWING STREAK</td><td><span class="rarity-badge badge-legendary">Legendary</span></td><td class="legendary">8,000 Aura</td><td style="color:#4a6aff">Trade</td><td style="color:#4a6aff">Black Market</td></tr>
+                    <tr><td>QUANDALE DINGLE</td><td><span class="rarity-badge badge-legendary">Legendary</span></td><td class="legendary">12,000 Aura</td><td style="color:#4a6aff">Trade</td><td style="color:#4a6aff">Black Market</td></tr>
+                    <tr><td>THE BOILED ONE</td><td><span class="rarity-badge badge-godly">Godly</span></td><td class="godly">20,000 Aura</td><td style="color:var(--red)">Trade (Jackpot)</td><td style="color:#4a6aff">Black Market</td></tr>
+                    <tr class="codex-section-row"><td colspan="5">─── SPIN SHOP ───</td></tr>
+                    <tr><td>Lucky Charm</td><td><span class="rarity-badge badge-shop">Consumable</span></td><td style="color:var(--green)">50 cost</td><td style="color:#333">—</td><td style="color:var(--cyan)">Spin Shop</td></tr>
+                    <tr><td>Debt Shield</td><td><span class="rarity-badge badge-shop">Consumable</span></td><td style="color:var(--green)">30 cost</td><td style="color:#333">—</td><td style="color:var(--cyan)">Spin Shop</td></tr>
+                    <tr><td>Aura Surge</td><td><span class="rarity-badge badge-shop">Consumable</span></td><td style="color:var(--green)">75 cost</td><td style="color:#333">—</td><td style="color:var(--cyan)">Spin Shop</td></tr>
+                    <tr><td>Double Pull</td><td><span class="rarity-badge badge-shop">Consumable</span></td><td style="color:var(--green)">100 cost</td><td style="color:#333">—</td><td style="color:var(--cyan)">Spin Shop</td></tr>
+                    <tr class="codex-section-row"><td colspan="5">─── SIGMA VAULT ───</td></tr>
+                    <tr><td>Omniscient Oracle</td><td><span class="rarity-badge badge-prestige">Prestige</span></td><td style="color:var(--purple)">25,000 cost</td><td style="color:#333">—</td><td style="color:var(--purple)">Sigma Vault</td></tr>
+                    <tr><td>Skibidi God Mode</td><td><span class="rarity-badge badge-prestige">Prestige</span></td><td style="color:var(--purple)">50,000 cost</td><td style="color:#333">—</td><td style="color:var(--purple)">Sigma Vault</td></tr>
+                    <tr><td>Sigma Overlord</td><td><span class="rarity-badge badge-prestige">Prestige</span></td><td style="color:var(--purple)">100,000 cost</td><td style="color:#333">—</td><td style="color:var(--purple)">Sigma Vault</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ===== BLACK MARKET ===== -->
+    <div class="market-btn-wrap section-gap">
+        <button class="btn btn-outline-gold" id="marketBtn" onclick="toggleBlackMarket()">
+            ☠ ENTER BLACK MARKET (50 AURA)
+        </button>
+    </div>
+
+    <div id="black-market-ui" class="market-panel" style="display:none">
+        <div class="market-header">
+            <div class="market-title">☠ SHADY ALLEYWAY</div>
+        </div>
+        <div class="market-body">
+            <div class="hacker-frame">
+                <img src="assets/hackergif_1678557005.gif" class="hacker-img" alt="The Dealer">
+                <div class="hacker-label">[ THE DEALER ]</div>
+            </div>
+            <div class="market-info">
+                <p class="dealer-msg" id="dealerText">"Stack items in the offer zone. The more you bring, the better the deal."</p>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                    <button class="btn btn-purple btn-sm" id="bm-trade-btn" onclick="executeFairTrade()" disabled>▸ FAIR TRADE</button>
+                    <button class="btn btn-sm coin-toss-btn" id="bm-toss-btn" onclick="executeCoinToss()" disabled>🪙 COIN TOSS</button>
+                    <button class="btn btn-dark btn-sm" onclick="leaveMarket()">LEAVE ALLEYWAY</button>
+                </div>
+                <div class="market-hint" id="bm-odds-hint" style="display:none;color:#2a3a5a;font-size:10px;margin-top:4px">FAIR TRADE: random BM item based on score &nbsp;·&nbsp; COIN TOSS: dealer matches value, 30% you win / 70% dealer wins</div>
+                <div class="bm-offer-zone" id="bm-offer-zone"
+                     ondragover="onBMOfferDragOver(event)"
+                     ondragleave="onBMOfferDragLeave(event)"
+                     ondrop="onDropBMOffer(event)">
+                    <div class="bm-offer-list" id="bm-offer-list"></div>
+                    <div class="bm-offer-hint" id="bm-offer-hint">DRAG ITEMS FROM BACKPACK INTO HERE</div>
+                    <div class="bm-offer-total" id="bm-offer-total"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== INVENTORY ===== -->
+    <div class="inventory-section section-gap">
+        <div class="inv-header">
+            <div class="inv-title">♦ BACKPACK</div>
+            <div class="inv-count" id="invCount"></div>
+        </div>
+        <div class="inv-full-bar" id="invFullBar"></div>
+        <div class="inv-upgrade-row">
+            <span class="inv-slots-label" id="invSlotsLabel">12 / 12 SLOTS</span>
+            <button class="btn btn-dark btn-sm" id="invUpgradeBtn" onclick="upgradeInventory()">UPGRADE BACKPACK (+4 SLOTS — <span id="invUpgradeCostDisplay">200</span> AURA)</button>
+        </div>
+        <div class="inv-controls">
+            <button class="btn btn-dark btn-sm" onclick="sortInventory('value')">SORT BY VALUE ↓</button>
+            <button class="btn btn-dark btn-sm" onclick="sortInventory('fav')">★ FAVOURITES FIRST</button>
+            <button class="btn btn-green btn-sm" onclick="sellAll()">SELL ALL (UNFAV)</button>
+            <div class="sell-preview" id="sellPreview"></div>
+        </div>
+        <div class="inv-grid" id="inventory">
+            <div class="inv-empty">Your backpack is empty. Open a case.</div>
+        </div>
+        <div class="sell-zone" id="sell-zone"
+             ondragover="onSellZoneDragOver(event)"
+             ondragleave="onSellZoneDragLeave(event)"
+             ondrop="onDropSellZone(event)">
+            <div class="sell-zone-inner">
+                <div class="sell-zone-icon">💰</div>
+                <div class="sell-zone-label">Drag items here to sell</div>
+                <div class="sell-zone-val" id="sell-zone-val"></div>
+                <div class="sell-zone-protected">★ ITEM IS FAVOURITED — PROTECTED</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== RESET ===== -->
+    <div class="bottom-bar">
+        <button class="btn btn-dark btn-sm" onclick="confirmReset()" style="font-size:10px">↺ RESET GAME</button>
+    </div>
+
+</div><!-- end .main -->
+
+<script>
+// ===== STATE =====
+let tokens = 100;
+let inventory = [];
+let debt = 0;
+let inMarket = false;
+let currentTier = 1;
+let totalEarned = 0;
+let dragSrcIndex = null;
+let bmOfferItemIds = [];
+let taxBill = 0;
+let invLimit = 12;
+let invUpgrades = 0;
+let peakTokens = 100;
+let debtIntervalTick = 0;
+let taxAuditCountdown = 120;
+let taxCountdownIntervalId = null;
+let spinBoosts = { luckyCharm: 0, auraSurge: 0, doublePull: 0 };
+let debtShield = 0;
+let prestigeOwned = { oracle: false, godMode: false, sigma: false };
+let sigmaSpinsLeft = 0;
+let debtIntervalId = null;
+
+// ===== ITEMS =====
+const SUITS = { common: '♣', uncommon: '♦', rare: '♦', epic: '♥', legendary: '♠', godly: '★' };
+
+const tier1Items = [
+    { name: 'DOGE',        value: 12,   rarity: 'common',    img: 'assets/Tier1 Case/doge.jpg'         },
+    { name: 'SPOODERMAN',  value: 18,   rarity: 'common',    img: 'assets/Tier1 Case/spooderman.png'   },
+    { name: 'SANIC',       value: 40,   rarity: 'uncommon',  img: 'assets/Tier1 Case/sanic.png'        },
+    { name: 'ILLUMINATI',  value: 90,   rarity: 'rare',      img: 'assets/Tier1 Case/Illuminati.png'   },
+    { name: 'SHREK',       value: 250,  rarity: 'epic',      img: 'assets/Tier1 Case/shrek.jpg'        },
+    { name: 'MLG FROG',    value: 1200, rarity: 'legendary', img: 'assets/Tier1 Case/MLGfrog_RARE.gif' },
+];
+const tier2Items = [
+    { name: 'WOJAK',          value: 80,   rarity: 'common',    img: 'assets/Tier2 Case/Wojak.jpg'        },
+    { name: 'CRI',            value: 110,  rarity: 'common',    img: 'assets/Tier2 Case/cri.jpg'          },
+    { name: 'CHILL GUY',      value: 250,  rarity: 'uncommon',  img: 'assets/Tier2 Case/chillguy.jpg'     },
+    { name: 'MR INCREDIBLE',  value: 550,  rarity: 'rare',      img: 'assets/Tier2 Case/MrIncredible.png' },
+    { name: 'MILITARY MAN',   value: 1400, rarity: 'epic',      img: 'assets/Tier2 Case/MilitaryMan.jpg'  },
+    { name: 'HELL NAH',       value: 4000, rarity: 'legendary', img: 'assets/Tier2 Case/HellNah_RARE.gif' },
+];
+const tier3Items = [
+    { name: 'STONKS',             value: 450,   rarity: 'common',    img: 'assets/Tier3 Case/stonks.jpg'            },
+    { name: 'E',                  value: 700,   rarity: 'common',    img: 'assets/Tier3 Case/E.jpg'                 },
+    { name: 'CLAVICULAR MOGGING', value: 1800,  rarity: 'uncommon',  img: 'assets/Tier3 Case/clavicularmogging.png' },
+    { name: 'SQUID GAME',         value: 4000,  rarity: 'rare',      img: 'assets/Tier3 Case/squidgame.gif'         },
+    { name: '67',                 value: 7000,  rarity: 'rare',      img: 'assets/Tier3 Case/67.gif'                },
+    { name: 'GRIMACE SHAKE',      value: 12000, rarity: 'epic',      img: 'assets/Tier3 Case/grimaceshake.png'      },
+    { name: 'SPEED',              value: 30000, rarity: 'legendary', img: 'assets/Tier3 Case/Speed_RARE.gif'        },
+    { name: 'GLOVING',            value: 80000, rarity: 'legendary', img: 'assets/Tier3 Case/Gloving_RARE.gif'      },
+];
+const blackMarketItems = [
+    { name: 'SKIBIDI TOILET',   value: 2000,  rarity: 'rare',      img: 'assets/BlackMarket/SkibidiToilet.png'   },
+    { name: 'BLAZE THE CAT',    value: 3000,  rarity: 'rare',      img: 'assets/BlackMarket/BlazetheCat.png'     },
+    { name: 'WALTER',           value: 4000,  rarity: 'epic',      img: 'assets/BlackMarket/Walter.png'          },
+    { name: 'CURSED SPONGEBOB', value: 5000,  rarity: 'epic',      img: 'assets/BlackMarket/CursedSpongeBob.png' },
+    { name: 'MEWING STREAK',    value: 8000,  rarity: 'legendary', img: 'assets/BlackMarket/MewingStreak.png'    },
+    { name: 'QUANDALE DINGLE',  value: 12000, rarity: 'legendary', img: 'assets/BlackMarket/QuandaleDingle.png'  },
+    { name: 'THE BOILED ONE',   value: 20000, rarity: 'godly',     img: 'assets/BlackMarket/TheBoiledOne.png'    },
+];
+
+// ===== BANKER CLICK QUIPS =====
+const bankerClickQuips = [
+    '"What do you want? I\'m busy counting YOUR money."',
+    '"Every second you waste clicking is a second the debt grows."',
+    '"Keep poking me and I\'ll double the interest rate."',
+    '"Nice aura you got there. Shame about the debt."',
+    '"You\'re REALLY clicking on me right now? Bold move."',
+    '"I don\'t do autographs. I do debt collection."',
+    '"The house always wins. And I AM the house."',
+    '"Stop wasting time. Start earning aura."',
+    '"Click me one more time. I dare you."',
+    '"You think I\'m some kind of toy? PAY YOUR DEBT."',
+];
+
+// ===== QUIPS BY DEBT TIER =====
+const quipsByTier = [
+    [
+        '"Imagine having 0 Aura. Couldn\'t be me."',
+        '"You\'re one spin away from total bankruptcy."',
+        '"Your backpack looks like a dumpster fire."',
+        '"I\'ve seen Sigmas with more backbone than you."',
+        '"Is that a loan you\'re looking for, or just a handout?"',
+        '"The Ohio Water is calling your name."',
+    ],
+    [
+        '"You owe me, kid. Don\'t forget."',
+        '"Nice items. Shame you\'ll need to sell them to pay me."',
+        '"Tick tock. Your Aura Debt is growing while you spin."',
+        '"Fanum Tax hitting different now, huh?"',
+        '"Come on, win something. For both our sakes."',
+    ],
+    [
+        '"Cases cost more now. Funny how that works."',
+        '"Your Aura Debt is my retirement fund at this point."',
+        '"Every spin, 20% of your winnings belong to me."',
+        '"Smart players would\'ve quit by now. You\'re still here."',
+        '"Maybe borrow again? Just kidding. Or am I."',
+    ],
+    [
+        '"You\'re testing my patience. Pay. Now."',
+        '"Black Market is off limits until you clear that tab."',
+        '"25 Aura per case. Beautiful, isn\'t it."',
+        '"No more alleyway runs until you pay up."',
+        '"My patience has a price. You can\'t afford it."',
+    ],
+    [
+        '"ONE MORE SPIN AND I TAKE EVERYTHING."',
+        '"This is your FINAL warning."',
+        '"I am watching every spin. Pay. Me. Now."',
+        '"Your soul is basically mine at this point."',
+        '"Every Aura you earn goes straight to me. We clear?"',
+    ],
+];
+
+// ===== INIT =====
+function init() {
+    if (!localStorage.getItem('playedBefore')) {
+        document.getElementById('rulesModal').classList.add('active');
+    }
+    updateUI();
+    setInterval(randomQuip, 15000);
+    startDebtInterest();
+    startTaxCountdown();
+}
+
+function closeRules() {
+    localStorage.setItem('playedBefore', 'true');
+    document.getElementById('rulesModal').classList.remove('active');
+}
+
+// ===== TIER SYSTEM =====
+function getActiveTierItems() {
+    if (currentTier === 3) return tier3Items;
+    if (currentTier === 2) return tier2Items;
+    return tier1Items;
+}
+
+function getTierUnlocked(tier) {
+    if (tier === 1) return true;
+    if (tier === 2) return totalEarned >= 500 || tokens >= 500;
+    if (tier === 3) return totalEarned >= 5000 || tokens >= 5000;
+    return false;
+}
+
+function selectTier(n) {
+    if (!getTierUnlocked(n)) return;
+    currentTier = n;
+    updateUI();
+}
+
+// ===== TAX + SHOP SCALING =====
+function getTaxRate() {
+    if (peakTokens >= 50000) return 0.50;
+    if (peakTokens >= 10000) return 0.40;
+    if (peakTokens >= 5000)  return 0.35;
+    if (peakTokens >= 1000)  return 0.30;
+    return 0.25;
+}
+
+function addToTaxBill(grossSaleValue) {
+    if (prestigeOwned.godMode) return;
+    taxBill += Math.floor(grossSaleValue * getTaxRate());
+}
+
+function getShopMultiplier() {
+    if (peakTokens >= 100000) return 20;
+    if (peakTokens >= 50000)  return 15;
+    if (peakTokens >= 10000)  return 8;
+    if (peakTokens >= 5000)   return 5;
+    if (peakTokens >= 1000)   return 3;
+    if (peakTokens >= 500)    return 2;
+    return 1;
+}
+
+const BASE_SHOP_COSTS = { luckyCharm: 50, debtShield: 30, auraSurge: 75, doublePull: 100 };
+
+function getShopCost(type) {
+    return Math.floor((BASE_SHOP_COSTS[type] || 50) * getShopMultiplier());
+}
+
+function getInvUpgradeCost() {
+    return Math.floor(200 * Math.pow(2.5, invUpgrades));
+}
+
+// ===== DEBT TIER =====
+function getMaxDebt() {
+    return Math.max(500, Math.floor(totalEarned * 0.3));
+}
+
+function getDebtTier() {
+    const max = getMaxDebt();
+    if (debt >= max * 0.90) return 4;
+    if (debt >= max * 0.70) return 3;
+    if (debt >= max * 0.40) return 2;
+    if (debt >= max * 0.20) return 1;
+    return 0;
+}
+function getCaseCost() {
+    if (spinBoosts.auraSurge > 0) return 5;
+    const t = getDebtTier();
+    const base = currentTier === 3 ? 400 : currentTier === 2 ? 75 : 10;
+    if (t >= 3) return base + 15;
+    if (t >= 2) return base + 5;
+    return base;
+}
+function getMarketCost() {
+    return Math.max(100, Math.floor(tokens * 0.20));
+}
+function getBankerCut() {
+    const t = getDebtTier();
+    if (t >= 2) return 0.20;
+    if (t >= 1) return 0.10;
+    return 0;
+}
+
+// ===== DEBT INTEREST + TAX GROWTH =====
+function startDebtInterest() {
+    if (debtIntervalId) return;
+    debtIntervalId = setInterval(() => {
+        debtIntervalTick++;
+        let changed = false;
+        if (debt > 0) {
+            const interest = Math.max(1, Math.floor(debt * 0.08));
+            addDebt(interest);
+            showDebtToast(interest);
+            flashBanker();
+            changed = true;
+        }
+        if (taxBill > 0) {
+            const growth = Math.max(1, Math.floor(taxBill * 0.04));
+            taxBill += growth;
+            showTaxGrowthToast(growth);
+            changed = true;
+        }
+        // Tax audit every 4 ticks (120 seconds)
+        if (debtIntervalTick % 4 === 0) {
+            triggerTaxAudit();
+        }
+        if (changed) updateUI();
+    }, 30000);
+}
+
+function startTaxCountdown() {
+    if (taxCountdownIntervalId) return;
+    taxCountdownIntervalId = setInterval(() => {
+        taxAuditCountdown--;
+        if (taxAuditCountdown <= 0) taxAuditCountdown = 120;
+        const el = document.getElementById('taxAuditCountdownDisplay');
+        if (el) el.innerText = taxAuditCountdown + 's';
+        const bar = document.getElementById('taxAuditBar');
+        if (bar) {
+            bar.className = 'tax-audit-bar' +
+                (taxAuditCountdown <= 10 ? ' urgent' : taxAuditCountdown <= 30 ? ' warning' : '');
+        }
+    }, 1000);
+}
+
+function showTaxGrowthToast(amount) {
+    const t = document.getElementById('debt-toast');
+    t.innerText = `FANUM TAX +${amount}`;
+    t.style.borderColor = '#ff8c00';
+    t.style.color = '#ff8c00';
+    t.classList.add('active');
+    setTimeout(() => {
+        t.classList.remove('active');
+        t.style.borderColor = '';
+        t.style.color = '';
+    }, 1800);
+}
+
+function triggerTaxAudit() {
+    if (taxBill <= 0) return;
+    const bill = Math.floor(taxBill);
+    if (tokens >= bill) {
+        tokens -= bill;
+        taxBill = 0;
+        taxAuditCountdown = 120;
+        document.getElementById('bankerText').innerText = `"TAX AUDIT. Collected ${bill.toLocaleString()} Aura in Fanum Tax. Should've paid when I asked."`;
+        showDebtToast(`-${bill} TAX AUDIT`);
+        flashBanker();
+        updateUI();
+    } else if (tokens > 0) {
+        const partial = Math.floor(tokens);
+        taxBill -= partial;
+        tokens = 0;
+        taxAuditCountdown = 120;
+        document.getElementById('bankerText').innerText = `"TAX AUDIT. Took ${partial.toLocaleString()} — you still owe ${Math.floor(taxBill).toLocaleString()}. Pay it or face consequences."`;
+        flashBanker();
+        updateUI();
+    } else {
+        const sellableCount = inventory.filter(i => !i.favorite).length;
+        if (sellableCount === 0) {
+            triggerBrokey('tax');
+        } else {
+            document.getElementById('bankerText').innerText = `"TAX AUDIT. You owe ${bill.toLocaleString()} Aura and have nothing. Sell something NOW."`;
+            flashBanker();
+            updateUI();
+        }
+    }
+}
+
+function triggerBrokey(reason) {
+    const titleEl = document.getElementById('gameoverTitle');
+    const msgEl   = document.getElementById('gameoverMsg');
+    const boxEl   = document.getElementById('gameOverBox');
+    if (titleEl) {
+        titleEl.className = 'brokey-title';
+        titleEl.innerText = 'B R O K E Y';
+    }
+    if (boxEl) boxEl.style.borderColor = '#ff8c00';
+    const msgs = {
+        tax:  'The Fanum Tax Collector took everything.<br>Nothing left to take.<br><span style="color:#1a0a00;font-size:11px">"You absolute brokey." — The Banker</span>',
+        debt: 'Your Aura Debt consumed everything.<br>Zero. Nothing. Broke.<br><span style="color:#1a0a00;font-size:11px">"Pathetic brokey." — The Banker</span>',
+    };
+    if (msgEl) msgEl.innerHTML = msgs[reason] || msgs.debt;
+    document.getElementById('bankerText').innerText = '"YOU. ARE. A. BROKEY. Get out of my casino."';
+    flashBanker();
+    setTimeout(() => document.getElementById('gameOverModal').classList.add('active'), 1000);
+}
+
+function addDebt(amount) {
+    if (debtShield > 0) {
+        const absorbed = Math.min(debtShield, amount);
+        debtShield -= absorbed;
+        amount -= absorbed;
+    }
+    debt += amount;
+    const max = getMaxDebt();
+    if (debt > max) debt = max;
+    checkLossCondition();
+}
+
+function showDebtToast(amount) {
+    const t = document.getElementById('debt-toast');
+    t.innerText = `+${amount} AURA DEBT`;
+    t.classList.add('active');
+    setTimeout(() => t.classList.remove('active'), 1800);
+}
+
+function flashBanker() {
+    const el = document.getElementById('bankerImg');
+    if (!el) return;
+    el.classList.add('banker-angry');
+    setTimeout(() => el.classList.remove('banker-angry'), 900);
+}
+
+// ===== TAX PAYMENT =====
+function payTaxBill() {
+    if (taxBill <= 0) {
+        document.getElementById('bankerText').innerText = '"No tax due. Enjoy it while it lasts."';
+        return;
+    }
+    if (tokens <= 0) {
+        if (inventory.filter(i => !i.favorite).length === 0) {
+            triggerBrokey('tax');
+            return;
+        }
+        document.getElementById('bankerText').innerText = '"Zero Aura and a tax bill. Sell something — fast."';
+        return;
+    }
+    const pay = Math.min(Math.floor(tokens), Math.floor(taxBill));
+    tokens -= pay;
+    taxBill -= pay;
+    if (taxBill < 0) taxBill = 0;
+    document.getElementById('bankerText').innerText = `"Paid ${pay.toLocaleString()} Fanum Tax. ${taxBill > 0 ? Math.floor(taxBill).toLocaleString() + ' still owed.' : "You're clean. For now."}"`;
+    updateUI();
+}
+
+// ===== INVENTORY UPGRADE =====
+function upgradeInventory() {
+    const cost = getInvUpgradeCost();
+    if (tokens < cost) {
+        document.getElementById('bankerText').innerText = `"Backpack upgrade costs ${cost.toLocaleString()} Aura. You don't have it."`;
+        return;
+    }
+    tokens -= cost;
+    invUpgrades++;
+    invLimit += 4;
+    document.getElementById('bankerText').innerText = `"Backpack upgraded to ${invLimit} slots. Don't fill it too fast."`;
+    updateUI();
+}
+
+// ===== BANKER CLICK =====
+function clickBanker() {
+    const img = document.getElementById('bankerImg');
+    img.classList.remove('banker-click');
+    void img.offsetWidth;
+    img.classList.add('banker-click');
+    setTimeout(() => img.classList.remove('banker-click'), 650);
+    const q = bankerClickQuips[Math.floor(Math.random() * bankerClickQuips.length)];
+    document.getElementById('bankerText').innerText = q;
+}
+
+// ===== BANKER ACTIONS =====
+function borrowFromBanker() {
+    if (debt >= getMaxDebt() * 0.90) {
+        document.getElementById('bankerText').innerText = '"You\'ve borrowed enough. Pay what you owe first."';
+        return;
+    }
+    // Leverage: higher debt tier = more aura available but also more debt
+    const t = getDebtTier();
+    const loanAura = t >= 2 ? 250 : t >= 1 ? 150 : 100;
+    const loanDebt = Math.floor(loanAura * 1.5);
+    tokens += loanAura;
+    peakTokens = Math.max(peakTokens, tokens);
+    addDebt(loanDebt);
+    const leverage = t >= 2 ? 'high-risk leverage' : t >= 1 ? 'moderate leverage' : 'standard terms';
+    document.getElementById('bankerText').innerText = `"${loanAura} Aura at ${leverage}. +${loanDebt} Debt. Don't waste it."`;
+    flashBanker();
+    updateUI();
+}
+
+function payDebt() {
+    if (debt <= 0) {
+        document.getElementById('bankerText').innerText = '"You don\'t owe me anything. For now."';
+        return;
+    }
+    if (tokens <= 0) {
+        if (inventory.filter(i => !i.favorite).length === 0) {
+            triggerBrokey('debt');
+            return;
+        }
+        document.getElementById('bankerText').innerText = '"Zero Aura and deep in debt. Sell something, brokey."';
+        return;
+    }
+    const pay = Math.min(tokens, debt);
+    tokens -= pay;
+    debt -= pay;
+    if (debt < 0) debt = 0;
+    document.getElementById('bankerText').innerText = `"Paid ${Math.floor(pay)} off your tab. ${Math.floor(debt)} Aura Debt remaining."`;
+    updateUI();
+}
+
+function checkLossCondition() {
+    if (debt >= getMaxDebt() && tokens < 50 && inventory.length === 0) {
+        setTimeout(() => document.getElementById('gameOverModal').classList.add('active'), 600);
+    }
+}
+
+// ===== QUIPS =====
+function randomQuip() {
+    const tier = getDebtTier();
+    const pool = quipsByTier[tier];
+    document.getElementById('bankerText').innerText = pool[Math.floor(Math.random() * pool.length)];
+}
+
+// ===== ITEM PICKER =====
+function pickCaseItem(consume) {
+    const pool = getActiveTierItems();
+    const rates = currentTier === 3
+        ? [0.30, 0.24, 0.22, 0.12, 0.07, 0.03, 0.015, 0.005]
+        : currentTier === 2
+        ? [0.40, 0.32, 0.16, 0.08, 0.03, 0.01]
+        : [0.42, 0.33, 0.14, 0.07, 0.03, 0.01];
+
+    if (prestigeOwned.sigma && sigmaSpinsLeft > 0) {
+        if (consume) sigmaSpinsLeft--;
+        return pool[pool.length - 1];
+    }
+    if (spinBoosts.luckyCharm > 0) {
+        if (consume) spinBoosts.luckyCharm--;
+        const boosted = currentTier === 3
+            ? [0.04, 0.06, 0.10, 0.15, 0.18, 0.22, 0.15, 0.10]
+            : currentTier === 2
+            ? [0.05, 0.10, 0.18, 0.28, 0.25, 0.14]
+            : [0.05, 0.10, 0.18, 0.30, 0.25, 0.12];
+        const r = Math.random();
+        let cum = 0;
+        for (let i = 0; i < pool.length; i++) { cum += boosted[i]; if (r < cum) return pool[i]; }
+        return pool[pool.length - 1];
+    }
+    const r = Math.random();
+    let cumulative = 0;
+    for (let i = 0; i < pool.length; i++) {
+        cumulative += rates[i];
+        if (r < cumulative) return pool[i];
+    }
+    return pool[pool.length - 1];
+}
+
+// ===== OPEN CASE =====
+function openCase() {
+    const cost = getCaseCost();
+    if (tokens < cost || debt >= getMaxDebt()) return;
+    const pullCount = (spinBoosts.doublePull > 0) ? 2 : 1;
+    if (inventory.length + pullCount > invLimit) {
+        document.getElementById('bankerText').innerText = `"Backpack full (${invLimit} slots). Sell items or upgrade."`;
+        return;
+    }
+    if (spinBoosts.auraSurge > 0) spinBoosts.auraSurge--;
+    tokens -= cost;
+    document.getElementById('oracleHint').innerHTML = '';
+    updateUI();
+
+    const pool = getActiveTierItems();
+    const reel = document.getElementById('reel');
+    reel.innerHTML = '';
+    let reelItems = [];
+    for (let i = 0; i < 40; i++) {
+        reelItems.push(pool[Math.floor(Math.random() * pool.length)]);
+    }
+
+    const isDouble = spinBoosts.doublePull > 0;
+    if (isDouble) spinBoosts.doublePull--;
+    const winners = [pickCaseItem(true)];
+    if (isDouble) winners.push(pickCaseItem(false));
+
+    reelItems[35] = winners[0];
+
+    reelItems.forEach(item => {
+        const fs = item.filter ? `style="filter:${item.filter}"` : '';
+        reel.innerHTML += `
+            <div class="reel-item ${item.rarity}">
+                <img src="${item.img}" class="reel-item-img" ${fs}>
+                <div class="reel-item-name">${item.name}</div>
+            </div>`;
+    });
+
+    reel.style.transition = 'none';
+    reel.style.left = '0px';
+    setTimeout(() => {
+        const container = reel.parentElement;
+        const itemWidth = 140;
+        const winnerIdx = 35;
+        const scrollPx = winnerIdx * itemWidth - (container.clientWidth / 2 - itemWidth / 2);
+        reel.style.transition = 'left 2.6s cubic-bezier(.08,.72,.1,1)';
+        reel.style.left = `-${scrollPx}px`;
+    }, 50);
+
+    setTimeout(() => {
+        winners.forEach(w => inventory.push({ ...w, favorite: false, id: Date.now() + Math.random() }));
+        showWinBanner(winners[0]);
+        if (prestigeOwned.oracle) {
+            const next = pickCaseItem(false);
+            document.getElementById('oracleHint').innerHTML =
+                `👁️ ORACLE: Next spin will be <span class="${next.rarity}">${next.rarity.toUpperCase()}</span>`;
+        }
+        updateUI();
+    }, 2700);
+}
+
+function showWinBanner(item) {
+    const suit = SUITS[item.rarity] || '♠';
+    document.getElementById('wb-suit').innerText = suit;
+    document.getElementById('wb-name').innerText = item.name;
+    document.getElementById('wb-val').innerText = item.value.toLocaleString() + ' AURA';
+    const b = document.getElementById('win-banner');
+    b.className = `win-banner ${item.rarity} active`;
+    setTimeout(() => b.classList.remove('active'), 2800);
+}
+
+// ===== DRAG AND DROP =====
+function onDragStart(e, index) {
+    dragSrcIndex = index;
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', String(index));
+    setTimeout(() => {
+        const cards = document.querySelectorAll('#inventory .item-card');
+        if (cards[index]) cards[index].classList.add('dragging');
+    }, 0);
+}
+
+function onDragEnd(e) {
+    dragSrcIndex = null;
+    document.querySelectorAll('.item-card.dragging').forEach(c => c.classList.remove('dragging'));
+}
+
+function onDropInventory(e, targetIndex) {
+    e.preventDefault();
+    if (dragSrcIndex === null || dragSrcIndex === targetIndex) { dragSrcIndex = null; return; }
+    const [item] = inventory.splice(dragSrcIndex, 1);
+    inventory.splice(targetIndex, 0, item);
+    dragSrcIndex = null;
+    renderInventory();
+}
+
+function onSellZoneDragOver(e) {
+    e.preventDefault();
+    document.getElementById('sell-zone').classList.add('drag-over');
+    if (dragSrcIndex !== null && inventory[dragSrcIndex]) {
+        const item = inventory[dragSrcIndex];
+        if (item.favorite) {
+            document.getElementById('sell-zone-val').innerText = '★ PROTECTED';
+        } else {
+            const taxRate = prestigeOwned.godMode ? 1.0 : 0.7;
+            const after = Math.floor(item.value * taxRate * (1 - getBankerCut()));
+            document.getElementById('sell-zone-val').innerText = `+${after.toLocaleString()} AURA`;
+        }
+    }
+}
+
+function onSellZoneDragLeave(e) {
+    if (e.relatedTarget && document.getElementById('sell-zone').contains(e.relatedTarget)) return;
+    document.getElementById('sell-zone').classList.remove('drag-over');
+    document.getElementById('sell-zone-val').innerText = '';
+}
+
+function onDropSellZone(e) {
+    e.preventDefault();
+    const zone = document.getElementById('sell-zone');
+    zone.classList.remove('drag-over');
+    document.getElementById('sell-zone-val').innerText = '';
+    if (dragSrcIndex === null) return;
+    const item = inventory[dragSrcIndex];
+    if (item.favorite) {
+        zone.classList.add('protected');
+        setTimeout(() => zone.classList.remove('protected'), 900);
+        dragSrcIndex = null;
+        return;
+    }
+    // Remove from BM offer if present
+    if (bmOfferItemIds.includes(item.id)) {
+        bmOfferItemIds = bmOfferItemIds.filter(id => id !== item.id);
+    }
+    const grossSale = item.value;
+    addToTaxBill(grossSale);
+    const bankerTakes = Math.floor(grossSale * getBankerCut());
+    const after = grossSale - bankerTakes;
+    tokens += after;
+    totalEarned += after;
+    peakTokens = Math.max(peakTokens, tokens);
+    inventory.splice(dragSrcIndex, 1);
+    dragSrcIndex = null;
+    updateUI();
+}
+
+// ===== SORT & FAVOURITE =====
+function sortInventory(mode) {
+    if (mode === 'value') {
+        inventory.sort((a, b) => b.value - a.value);
+    } else if (mode === 'fav') {
+        inventory.sort((a, b) => {
+            if (a.favorite === b.favorite) return b.value - a.value;
+            return a.favorite ? -1 : 1;
+        });
+    }
+    renderInventory();
+}
+
+function toggleFavourite(e, index) {
+    e.stopPropagation();
+    inventory[index].favorite = !inventory[index].favorite;
+    renderInventory();
+}
+
+// ===== BLACK MARKET =====
+function toggleBlackMarket() {
+    if (inMarket) { leaveMarket(); return; }
+    if (getDebtTier() >= 3) {
+        document.getElementById('bankerText').innerText = '"Black Market is locked until you clear that Aura Debt."';
+        return;
+    }
+    const cost = getMarketCost();
+    if (tokens < cost) {
+        document.getElementById('bankerText').innerText = `"${cost.toLocaleString()} Aura to enter. You don\'t have it."`;
+        return;
+    }
+    document.getElementById('bmCostDisplay').innerText = cost.toLocaleString();
+    document.getElementById('blackMarketRulesModal').classList.add('active');
+}
+
+function closeBlackMarketRules() {
+    document.getElementById('blackMarketRulesModal').classList.remove('active');
+}
+
+function confirmEnterMarket() {
+    document.getElementById('blackMarketRulesModal').classList.remove('active');
+    tokens -= getMarketCost();
+    inMarket = true;
+    bmOfferItemIds = [];
+    document.getElementById('black-market-ui').style.display = 'block';
+    document.getElementById('dealerText').innerText = '"Stack items in the offer zone. The more you bring, the better the deal."';
+    document.getElementById('marketBtn').innerText = 'LEAVE BLACK MARKET';
+    updateUI();
+}
+
+function leaveMarket() {
+    inMarket = false;
+    bmOfferItemIds = [];
+    document.getElementById('black-market-ui').style.display = 'none';
+    updateUI();
+}
+
+function handleItemClick(index) {
+    // Trading via BM offer zone drag mechanic — click does nothing
+}
+
+// ===== BM OFFER ZONE =====
+function onBMOfferDragOver(e) {
+    e.preventDefault();
+    document.getElementById('bm-offer-zone').classList.add('drag-over');
+}
+
+function onBMOfferDragLeave(e) {
+    if (e.relatedTarget && document.getElementById('bm-offer-zone').contains(e.relatedTarget)) return;
+    document.getElementById('bm-offer-zone').classList.remove('drag-over');
+}
+
+function onDropBMOffer(e) {
+    e.preventDefault();
+    document.getElementById('bm-offer-zone').classList.remove('drag-over');
+    if (dragSrcIndex === null) return;
+    const item = inventory[dragSrcIndex];
+    if (!item) { dragSrcIndex = null; return; }
+    if (item.favorite) {
+        const zone = document.getElementById('bm-offer-zone');
+        zone.style.borderColor = 'var(--gold)';
+        setTimeout(() => { zone.style.borderColor = ''; }, 700);
+        dragSrcIndex = null;
+        return;
+    }
+    if (bmOfferItemIds.includes(item.id)) { dragSrcIndex = null; return; }
+    bmOfferItemIds.push(item.id);
+    dragSrcIndex = null;
+    renderBMOfferZone();
+    renderInventory();
+}
+
+function removeBMOffer(itemId) {
+    bmOfferItemIds = bmOfferItemIds.filter(id => id !== itemId);
+    renderBMOfferZone();
+    renderInventory();
+}
+
+function renderBMOfferZone() {
+    const listEl = document.getElementById('bm-offer-list');
+    const totalEl = document.getElementById('bm-offer-total');
+    const hintEl = document.getElementById('bm-offer-hint');
+    const tradeBtn = document.getElementById('bm-trade-btn');
+    if (!listEl) return;
+
+    const offerItems = inventory.filter(i => bmOfferItemIds.includes(i.id));
+    listEl.innerHTML = '';
+    offerItems.forEach(item => {
+        listEl.innerHTML += `<div class="bm-offer-chip ${item.rarity}" onclick="removeBMOffer(${item.id})">` +
+            `<img src="${item.img}" class="bm-offer-chip-img"><span>${item.name}</span><span style="opacity:0.4;margin-left:2px">✕</span></div>`;
+    });
+
+    const tossBtn = document.getElementById('bm-toss-btn');
+    const oddsHint = document.getElementById('bm-odds-hint');
+    if (offerItems.length > 0) {
+        const totalValue = offerItems.reduce((s, i) => s + i.value, 0);
+        const score = totalValue * (1 + (offerItems.length - 1) * 0.20);
+        const label = score >= 5000 ? '🔴 JACKPOT RANGE' : score >= 2000 ? '🟡 HIGH RANGE' : score >= 500 ? '🟢 MID RANGE' : '⚪ LOW RANGE';
+        totalEl.innerText = `${offerItems.length} item${offerItems.length !== 1 ? 's' : ''} · ${totalValue.toLocaleString()} AURA · ${label}`;
+        if (hintEl) hintEl.style.display = 'none';
+        if (tradeBtn) tradeBtn.disabled = false;
+        if (tossBtn) tossBtn.disabled = false;
+        if (oddsHint) oddsHint.style.display = 'block';
+    } else {
+        totalEl.innerText = '';
+        if (hintEl) hintEl.style.display = 'block';
+        if (tradeBtn) tradeBtn.disabled = true;
+        if (tossBtn) tossBtn.disabled = true;
+        if (oddsHint) oddsHint.style.display = 'none';
+    }
+}
+
+function executeFairTrade() {
+    const offerItems = inventory.filter(i => bmOfferItemIds.includes(i.id));
+    if (offerItems.length === 0) return;
+
+    const totalValue = offerItems.reduce((s, i) => s + i.value, 0);
+    const count = offerItems.length;
+    const score = totalValue * (1 + (count - 1) * 0.20);
+
+    // Remove offered items from inventory
+    inventory = inventory.filter(i => !bmOfferItemIds.includes(i.id));
+    bmOfferItemIds = [];
+
+    // Pick BM item based on offer score
+    let cheapEnd, midEnd;
+    if      (score >= 5000) { cheapEnd = 0.05; midEnd = 0.55; }
+    else if (score >= 2000) { cheapEnd = 0.20; midEnd = 0.70; }
+    else if (score >= 500)  { cheapEnd = 0.40; midEnd = 0.85; }
+    else                    { cheapEnd = 0.60; midEnd = 0.95; }
+
+    const roll = Math.random();
+    let newItem;
+    if      (roll < cheapEnd) newItem = blackMarketItems[Math.floor(Math.random() * 2)];
+    else if (roll < midEnd)   newItem = blackMarketItems[2 + Math.floor(Math.random() * 3)];
+    else                      newItem = blackMarketItems[5 + Math.floor(Math.random() * 2)];
+
+    inventory.push({ ...newItem, favorite: false, id: Date.now() + Math.random() });
+    const autoLeave = newItem.value >= 12000;
+    showBMReveal(newItem, autoLeave);
+    updateUI();
+}
+
+function showBMReveal(item, autoLeave) {
+    const box = document.getElementById('bmRevealBox');
+    const rarityColors = { common: '#555', uncommon: '#2ecc71', rare: 'var(--cyan)', epic: 'var(--magenta)', legendary: 'var(--gold)', godly: 'var(--red)' };
+    const col = rarityColors[item.rarity] || '#4a6aff';
+
+    box.style.borderColor = col;
+    box.style.boxShadow = `0 0 80px ${col}44, inset 0 0 40px rgba(0,0,0,0.8)`;
+
+    const headlines = { common: '"...Here."', uncommon: '"Not bad. Take it."', rare: '"Now we\'re talking."', epic: '"Solid. Good taste."', legendary: '"You earned that."', godly: '"...GET OUT. YOU GOT THE BOILED ONE. NOW. LEAVE."' };
+    document.getElementById('bmRevealHeadline').innerText = headlines[item.rarity] || '"Here."';
+    document.getElementById('bmRevealImg').src = item.img;
+    const rarEl = document.getElementById('bmRevealRarity');
+    rarEl.innerText = item.rarity.toUpperCase();
+    rarEl.className = `bm-reveal-rarity ${item.rarity}`;
+    const nameEl = document.getElementById('bmRevealName');
+    nameEl.innerText = item.name;
+    nameEl.className = `bm-reveal-name ${item.rarity}`;
+    document.getElementById('bmRevealVal').innerText = item.value.toLocaleString() + ' AURA';
+
+    const alDiv = document.getElementById('bmRevealAutoLeave');
+    if (autoLeave) {
+        alDiv.style.display = 'block';
+        let cd = 3;
+        document.getElementById('bmRevealCountdown').innerText = cd;
+        const timer = setInterval(() => {
+            cd--;
+            const el = document.getElementById('bmRevealCountdown');
+            if (el) el.innerText = cd;
+            if (cd <= 0) {
+                clearInterval(timer);
+                closeBMReveal();
+                leaveMarket();
+            }
+        }, 1000);
+    } else {
+        alDiv.style.display = 'none';
+    }
+    document.getElementById('bmRevealOverlay').classList.add('active');
+}
+
+function closeBMReveal() {
+    document.getElementById('bmRevealOverlay').classList.remove('active');
+    // Reset any coin toss styles
+    const headline = document.getElementById('bmRevealHeadline');
+    if (headline) headline.style.color = '';
+    const img = document.getElementById('bmRevealImg');
+    if (img) { img.style.filter = ''; }
+    const nameEl = document.getElementById('bmRevealName');
+    if (nameEl) nameEl.style.opacity = '';
+}
+
+// ===== COIN TOSS =====
+function executeCoinToss() {
+    const offerItems = inventory.filter(i => bmOfferItemIds.includes(i.id));
+    if (offerItems.length === 0) return;
+
+    const totalValue = offerItems.reduce((s, i) => s + i.value, 0);
+
+    // Dealer picks BM item closest in value to offer total
+    const dealerItem = blackMarketItems.reduce((closest, item) =>
+        Math.abs(item.value - totalValue) < Math.abs(closest.value - totalValue) ? item : closest
+    );
+
+    // Remove offered items
+    inventory = inventory.filter(i => !bmOfferItemIds.includes(i.id));
+    bmOfferItemIds = [];
+
+    const playerWins = Math.random() < 0.30;
+    if (playerWins) {
+        inventory.push({ ...dealerItem, favorite: false, id: Date.now() + Math.random() });
+    }
+    showCoinTossReveal(dealerItem, playerWins);
+    updateUI();
+}
+
+function showCoinTossReveal(dealerItem, playerWins) {
+    const box = document.getElementById('bmRevealBox');
+    const rarityColors = { common: '#555', uncommon: '#2ecc71', rare: 'var(--cyan)', epic: 'var(--magenta)', legendary: 'var(--gold)', godly: 'var(--red)' };
+
+    const winCol = rarityColors[dealerItem.rarity] || '#4a6aff';
+    box.style.borderColor = playerWins ? winCol : 'var(--red)';
+    box.style.boxShadow = `0 0 80px ${playerWins ? winCol : 'var(--red)'}44, inset 0 0 40px rgba(0,0,0,0.8)`;
+
+    const headline = document.getElementById('bmRevealHeadline');
+    headline.innerText = playerWins ? '🪙 HEADS — YOU WIN!' : '🪙 TAILS — DEALER WINS';
+    headline.style.color = playerWins ? '#00ff88' : 'var(--red)';
+
+    const img = document.getElementById('bmRevealImg');
+    img.src = dealerItem.img;
+    img.style.filter = playerWins ? '' : 'grayscale(1) brightness(0.3)';
+
+    const rarEl = document.getElementById('bmRevealRarity');
+    rarEl.innerText = playerWins ? dealerItem.rarity.toUpperCase() : '— MISSED —';
+    rarEl.className = `bm-reveal-rarity ${playerWins ? dealerItem.rarity : ''}`;
+
+    const nameEl = document.getElementById('bmRevealName');
+    nameEl.innerText = playerWins ? dealerItem.name : dealerItem.name;
+    nameEl.className = `bm-reveal-name ${playerWins ? dealerItem.rarity : 'common'}`;
+    nameEl.style.opacity = playerWins ? '1' : '0.25';
+
+    document.getElementById('bmRevealVal').innerText = playerWins
+        ? '+' + dealerItem.value.toLocaleString() + ' AURA'
+        : 'Your items are gone. Nothing returned.';
+
+    document.getElementById('bmRevealAutoLeave').style.display = 'none';
+    document.getElementById('bmRevealOverlay').classList.add('active');
+
+    document.getElementById('dealerText').innerText = playerWins
+        ? '"...You actually won. Don\'t get cocky."'
+        : '"House always wins. Pleasure doing business. 70% of the time, every time."';
+}
+
+// ===== SELL ALL (non-favourited) =====
+function sellAll() {
+    const sellable = inventory.filter(i => !i.favorite);
+    if (sellable.length === 0) {
+        document.getElementById('bankerText').innerText = '"Nothing sellable. Everything\'s favourited?"';
+        return;
+    }
+    const gross = sellable.reduce((s, i) => s + i.value, 0);
+    const taxAdded = Math.floor(gross * getTaxRate());
+    addToTaxBill(gross);
+    const bankerTakes = Math.floor(gross * getBankerCut());
+    const after = gross - bankerTakes;
+    tokens += after;
+    totalEarned += after;
+    peakTokens = Math.max(peakTokens, tokens);
+    inventory = inventory.filter(i => i.favorite);
+    let msg = '"Pleasure doing business.';
+    if (!prestigeOwned.godMode) msg += ` Added ${taxAdded.toLocaleString()} to your Fanum Tax bill.`;
+    if (bankerTakes > 0) msg += ` Took ${bankerTakes.toLocaleString()} Aura as banker fee.`;
+    msg += '"';
+    document.getElementById('bankerText').innerText = msg;
+    updateUI();
+}
+
+// ===== BOOSTS =====
+function buyBoost(type) {
+    const cost = getShopCost(type);
+    if (tokens < cost) {
+        document.getElementById('bankerText').innerText = `"${cost.toLocaleString()} Aura for that. You don't have it."`;
+        return;
+    }
+    tokens -= cost;
+    if (type === 'luckyCharm') spinBoosts.luckyCharm += 3;
+    if (type === 'debtShield') debtShield += 100;
+    if (type === 'auraSurge')  spinBoosts.auraSurge  += 5;
+    if (type === 'doublePull') spinBoosts.doublePull += 1;
+    updateUI();
+}
+
+// ===== PRESTIGE =====
+function buyPrestige(type, cost) {
+    if (tokens < cost) {
+        document.getElementById('bankerText').innerText = '"Not even close, kid. Keep spinning."';
+        return;
+    }
+    if (prestigeOwned[type] && type !== 'sigma') {
+        document.getElementById('bankerText').innerText = '"You already own that."';
+        return;
+    }
+    tokens -= cost;
+    prestigeOwned[type] = true;
+    if (type === 'sigma') sigmaSpinsLeft += 10;
+    document.getElementById('bankerText').innerText = '"You actually did it. Respect. Now spend it all again."';
+    updateUI();
+}
+
+// ===== PANEL TOGGLE =====
+function togglePanel(id) {
+    const el = document.getElementById(id);
+    el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+
+// ===== RESET =====
+function confirmReset() {
+    if (!confirm('Reset everything? Aura, debt, items, and boosts will all be wiped.')) return;
+    resetGame();
+}
+function resetGame() {
+    tokens = 100; debt = 0; inventory = []; inMarket = false;
+    currentTier = 1; totalEarned = 0; dragSrcIndex = null; bmOfferItemIds = [];
+    taxBill = 0; invLimit = 12; invUpgrades = 0; peakTokens = 100;
+    debtIntervalTick = 0; taxAuditCountdown = 120;
+    // Reset gameover modal styling
+    const titleEl = document.getElementById('gameoverTitle');
+    if (titleEl) { titleEl.className = 'gameover-title'; titleEl.innerText = 'GAME OVER'; }
+    const msgEl = document.getElementById('gameoverMsg');
+    if (msgEl) msgEl.innerHTML = 'The Banker collected on your debt.<br>You have nothing left.<br><span style="color:#2a1a1a;font-size:11px">The machine belongs to him now.</span>';
+    const boxEl = document.getElementById('gameOverBox');
+    if (boxEl) boxEl.style.borderColor = '';
+    spinBoosts = { luckyCharm: 0, auraSurge: 0, doublePull: 0 };
+    debtShield = 0;
+    prestigeOwned = { oracle: false, godMode: false, sigma: false };
+    sigmaSpinsLeft = 0;
+    localStorage.removeItem('playedBefore');
+    document.getElementById('gameOverModal').classList.remove('active');
+    document.getElementById('black-market-ui').style.display = 'none';
+    document.getElementById('oracleHint').innerHTML = '';
+    document.getElementById('bankerText').innerText = '"Fresh start. Don\'t waste it this time."';
+    updateUI();
+}
+
+// ===== UPDATE UI =====
+function updateUI() {
+    const tier = getDebtTier();
+    const caseCost = getCaseCost();
+    const marketCost = getMarketCost();
+    const maxDebt = getMaxDebt();
+
+    // Chip tray
+    document.getElementById('tokensDisplay').innerText = Math.floor(tokens).toLocaleString();
+    const debtEl = document.getElementById('debtDisplay');
+    debtEl.innerText = Math.floor(debt).toLocaleString();
+    debtEl.className = 'chip-value' + (tier >= 3 ? ' danger' : tier >= 1 ? ' warn' : '');
+    document.getElementById('marketCostDisplay').innerText = marketCost.toLocaleString();
+    document.getElementById('caseCostDisplay').innerText = caseCost;
+    document.getElementById('caseCostBtn').innerText = caseCost;
+    const capEl = document.getElementById('debtCapLabel');
+    if (capEl) capEl.innerText = `Aura Debt / ${maxDebt.toLocaleString()}`;
+
+    // Debt bar
+    const pct = Math.min(100, (debt / maxDebt) * 100);
+    const bar = document.getElementById('debtBar');
+    bar.style.width = pct + '%';
+    bar.style.filter = pct > 80 ? 'drop-shadow(0 0 6px var(--red))' : pct > 50 ? 'drop-shadow(0 0 4px orange)' : 'none';
+
+    // Debt warning
+    const warnings = ['', '⚠  AURA DEBT RISING — BANKER TAKING 10% CUT', '⚠  HIGH AURA DEBT — 20% CUT — CASES NOW COST 15', '🚨  DANGER — CASES COST 25 — BLACK MARKET LOCKED', '🚨  FINAL WARNING — PAY AURA DEBT OR LOSE EVERYTHING'];
+    document.getElementById('debtWarning').innerText = warnings[tier];
+
+    // Tier tabs
+    for (let t = 1; t <= 3; t++) {
+        const tab = document.getElementById(`tierTab${t}`);
+        if (!tab) continue;
+        const unlocked = getTierUnlocked(t);
+        tab.className = 'tier-tab' + (currentTier === t ? ' active' : '') + (!unlocked ? ' locked' : '');
+        tab.disabled = !unlocked;
+    }
+
+    // Market button
+    const marketBtn = document.getElementById('marketBtn');
+    marketBtn.innerText = inMarket ? 'LEAVE BLACK MARKET' : `☠ ENTER BLACK MARKET (${marketCost.toLocaleString()} AURA)`;
+    marketBtn.disabled = (tier >= 3 && !inMarket);
+
+    // Tax bill display
+    peakTokens = Math.max(peakTokens, tokens);
+    const taxEl = document.getElementById('taxBillDisplay');
+    if (taxEl) {
+        taxEl.innerText = Math.floor(taxBill).toLocaleString();
+        const taxTier = taxBill >= tokens * 2 ? 'crit' : taxBill >= tokens ? 'high' : taxBill > 0 ? 'low' : 'zero';
+        taxEl.className = `chip-value tax-${taxTier}`;
+    }
+    const taxBtnEl = document.getElementById('taxBillBtnDisplay');
+    if (taxBtnEl) taxBtnEl.innerText = Math.floor(taxBill).toLocaleString();
+    const payTaxBtn = document.getElementById('payTaxBtn');
+    if (payTaxBtn) payTaxBtn.disabled = (taxBill <= 0);
+
+    // Borrow label (leverage amount changes with debt tier)
+    const borrowLabelEl = document.getElementById('borrowLabel');
+    if (borrowLabelEl) {
+        const t = getDebtTier();
+        const la = t >= 2 ? 250 : t >= 1 ? 150 : 100;
+        const ld = Math.floor(la * 1.5);
+        borrowLabelEl.innerText = `(+${la} / +${ld} DEBT)`;
+    }
+
+    // Inventory limit display
+    const invSlotsEl = document.getElementById('invSlotsLabel');
+    if (invSlotsEl) invSlotsEl.innerText = `${inventory.length} / ${invLimit} SLOTS`;
+    const invFullBar = document.getElementById('invFullBar');
+    if (invFullBar) {
+        const pctFull = inventory.length / invLimit;
+        if (inventory.length >= invLimit) {
+            invFullBar.className = 'inv-full-bar full';
+            invFullBar.innerText = '⛔ BACKPACK FULL — SELL ITEMS OR UPGRADE';
+        } else if (pctFull >= 0.75) {
+            invFullBar.className = 'inv-full-bar warn';
+            invFullBar.innerText = `⚠ BACKPACK NEARLY FULL (${invLimit - inventory.length} slot${invLimit - inventory.length !== 1 ? 's' : ''} left)`;
+        } else {
+            invFullBar.className = 'inv-full-bar';
+            invFullBar.innerText = '';
+        }
+    }
+    const upgCostEl = document.getElementById('invUpgradeCostDisplay');
+    if (upgCostEl) upgCostEl.innerText = getInvUpgradeCost().toLocaleString();
+
+    // Shop costs (scale with peakTokens)
+    ['luckyCharm', 'debtShield', 'auraSurge', 'doublePull'].forEach(type => {
+        const el = document.getElementById('shopCost-' + type);
+        if (el) el.innerText = getShopCost(type).toLocaleString() + ' Aura';
+    });
+
+    // Open case button
+    document.getElementById('openBtn').disabled = (tokens < caseCost || debt >= getMaxDebt() || inventory.length >= invLimit);
+
+    // Boost HUD
+    const hud = document.getElementById('boostHud');
+    hud.innerHTML = '';
+    if (spinBoosts.luckyCharm > 0) hud.innerHTML += `<span class="boost-badge">🎯 Lucky ×${spinBoosts.luckyCharm}</span>`;
+    if (spinBoosts.auraSurge > 0)  hud.innerHTML += `<span class="boost-badge">⚡ Surge ×${spinBoosts.auraSurge}</span>`;
+    if (spinBoosts.doublePull > 0) hud.innerHTML += `<span class="boost-badge">🎲 2× Pull ×${spinBoosts.doublePull}</span>`;
+    if (debtShield > 0)            hud.innerHTML += `<span class="boost-badge">🛡️ Shield: ${debtShield}</span>`;
+    if (sigmaSpinsLeft > 0)        hud.innerHTML += `<span class="boost-badge" style="border-color:var(--purple);color:var(--purple)">🌟 Sigma ×${sigmaSpinsLeft}</span>`;
+    if (prestigeOwned.oracle)      hud.innerHTML += `<span class="boost-badge" style="border-color:var(--purple);color:var(--purple)">👁️ Oracle</span>`;
+    if (prestigeOwned.godMode)     hud.innerHTML += `<span class="boost-badge" style="border-color:var(--green);color:var(--green)">💀 No Tax</span>`;
+
+    // Shop counters
+    const s = (id, txt) => { const e = document.getElementById(id); if (e) e.innerText = txt; };
+    s('luckStack',   spinBoosts.luckyCharm > 0 ? `(×${spinBoosts.luckyCharm} active)` : '');
+    s('shieldStack', debtShield > 0 ? `(${debtShield} absorb left)` : '');
+    s('surgeStack',  spinBoosts.auraSurge > 0 ? `(×${spinBoosts.auraSurge} left)` : '');
+    s('doubleStack', spinBoosts.doublePull > 0 ? `(×${spinBoosts.doublePull} left)` : '');
+    s('sigmaStack',  sigmaSpinsLeft > 0 ? `(${sigmaSpinsLeft} spins left)` : '');
+
+    // Prestige buttons
+    const oBtn = document.getElementById('oracleBtn');
+    if (oBtn && prestigeOwned.oracle) { oBtn.innerText = 'OWNED'; oBtn.disabled = true; }
+    const gBtn = document.getElementById('godModeBtn');
+    if (gBtn && prestigeOwned.godMode) { gBtn.innerText = 'OWNED'; gBtn.disabled = true; }
+
+    // Banker buttons
+    document.getElementById('borrowBtn').disabled = (debt >= 450);
+    document.getElementById('payDebtBtn').disabled = (debt <= 0 || tokens <= 0);
+
+    // Sell preview (non-favourited only)
+    const sellable = inventory.filter(i => !i.favorite);
+    const totalVal = sellable.reduce((s, i) => s + i.value, 0);
+    const preview = document.getElementById('sellPreview');
+    if (totalVal > 0) {
+        const taxRate = prestigeOwned.godMode ? 1 : 0.7;
+        const cut = getBankerCut();
+        const net = Math.floor(totalVal * taxRate * (1 - cut));
+        const note = prestigeOwned.godMode ? 'no tax' : '30% tax';
+        const cutNote = cut > 0 ? `, ${cut*100}% cut` : '';
+        preview.innerText = `Sellable: ${totalVal.toLocaleString()} → ~${net.toLocaleString()} (${note}${cutNote})`;
+    } else {
+        preview.innerText = '';
+    }
+
+    renderBMOfferZone();
+    renderInventory();
+}
+
+function renderInventory() {
+    const inv = document.getElementById('inventory');
+    const count = document.getElementById('invCount');
+    count.innerText = inventory.length > 0 ? `(${inventory.length} item${inventory.length !== 1 ? 's' : ''})` : '';
+
+    if (inventory.length === 0) {
+        inv.innerHTML = '<div class="inv-empty">Your backpack is empty. Open a case.</div>';
+        return;
+    }
+    inv.innerHTML = '';
+    inventory.forEach((item, i) => {
+        const suit = SUITS[item.rarity] || '♣';
+        const fs = item.filter ? `style="filter:${item.filter}"` : '';
+        const favClass = item.favorite ? 'is-favorite' : '';
+        const inOfferClass = bmOfferItemIds.includes(item.id) ? 'in-offer' : '';
+        const favStar = item.favorite ? '★' : '☆';
+        inv.innerHTML += `
+            <div class="item-card ${item.rarity} ${favClass} ${inOfferClass}"
+                 draggable="true"
+                 ondragstart="onDragStart(event, ${i})"
+                 ondragend="onDragEnd(event)"
+                 ondragover="event.preventDefault()"
+                 ondrop="onDropInventory(event, ${i})">
+              <button class="fav-btn" onclick="toggleFavourite(event, ${i})" title="${item.favorite ? 'Unfavourite' : 'Favourite'}">${favStar}</button>
+              <div class="card-corner tl">${suit}</div>
+              <img src="${item.img}" class="card-img" ${fs}>
+              <div class="card-name">${item.name}</div>
+              <div class="card-val">${item.value.toLocaleString()}</div>
+              <div class="card-corner br">${suit}</div>
+            </div>`;
+    });
+}
+</script>
+</body>
+</html>
